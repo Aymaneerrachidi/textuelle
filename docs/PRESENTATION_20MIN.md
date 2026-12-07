@@ -69,7 +69,7 @@ Montrer que la demande est bloquée sans révélation et expliquer que ce contr�
 
 ## 17:30–19:00 — Résultats
 
-- 10/10 tests déterministes.
+- 11/11 tests déterministes.
 - 6/6 scénarios IA réels le 7 décembre 2026.
 - Moyenne appels modèle ≈ 13,0 s ; p95 ≈ 14,7 s.
 - Conclusion honnête : qualité du petit benchmark atteinte, performance cible non atteinte.

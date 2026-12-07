@@ -1,0 +1,64 @@
+\chapter{Qualité, sécurité et usage responsable}
+\label{chap:qualite}
+
+\section{Approche hybride}
+
+Naya ne délègue pas toutes les décisions au modèle. Les règles déterministes contrôlent les aspects qui doivent être stables : longueur, schéma, idempotence, score, seuil, références et format d'erreur. Le modèle traite les tâches linguistiques : extraction, reformulation, question principale et brouillon. Cette répartition réduit la surface probabiliste.
+
+\section{Contrôles de qualité des réponses}
+
+\begin{enumerate}
+  \item \textbf{Corpus autorisé :} seules les sources locales déclarées peuvent être citées.
+  \item \textbf{Sortie structurée :} le format est validé avant fusion.
+  \item \textbf{Citation :} un sujet aérien avec source récupérée reçoit au moins un marqueur.
+  \item \textbf{Langage juridique :} l'absence de citation déclenche un avertissement et une revue.
+  \item \textbf{Question unique :} l'instruction demande une clarification prioritaire, non une liste.
+  \item \textbf{Complétude :} le brouillon est bloqué avant 80\,\%.
+  \item \textbf{Humain dans la boucle :} la lettre est toujours marquée pour relecture.
+\end{enumerate}
+
+Une sortie structurée garantit mieux la forme mais pas la vérité. De même, une citation peut être hors contexte. La vérification finale reste donc humaine.
+
+\section{Menaces et mesures}
+
+\begin{longtable}{p{3.3cm}p{4.1cm}p{4.5cm}p{1.8cm}}
+\caption{Analyse synthétique des menaces}\label{tab:threats}\\
+\toprule
+Menace & Impact & Mesure actuelle & Risque résiduel \\
+\midrule
+\endfirsthead
+\toprule
+Menace & Impact & Mesure actuelle & Risque résiduel \\
+\midrule
+\endhead
+Fuite de clé & Coût et accès non autorisé & Clé serveur, \code{.env} ignoré, aucune valeur dans \code{/health} & Faible si exploitation correcte \\
+Injection de prompt & Détournement ou fuite d'instructions & Motif local, consigne système, modération, aucune action externe & Élevé face aux paraphrases \\
+Hallucination juridique & Mauvaise démarche & RAG, citations, revue et formulations conditionnelles & Moyen \\
+Double envoi & Double coût et messages dupliqués & Idempotence persistée & Faible \\
+Déni de service & Coût et indisponibilité & 45 requêtes/minute, limite 200 Ko, timeout 45 s & Moyen sans authentification \\
+Accès aux dossiers d'autrui & Atteinte à la confidentialité & Non résolu dans le MVP public & Élevé \\
+Perte de base & Historique perdu & Volume Railway sur \code{/app/data} & Moyen sans sauvegarde testée \\
+Sortie malformée & Corruption de l'état & Schémas Zod et rejet & Faible \\
+Source obsolète & Conseil périmé & Dates, corpus versionné et veille requise & Moyen \\
+\bottomrule
+\end{longtable}
+
+OWASP souligne que l'injection de prompt ne peut pas être éliminée par une simple liste de mots ; les défenses doivent être superposées et les permissions limitées \cite{owaspprompt}. La garde actuelle prouve le traitement d'un scénario connu, pas une immunité générale. Naya réduit l'impact en ne donnant au modèle aucun outil d'envoi, de paiement ou de suppression.
+
+\section{Protection des données}
+
+Une réclamation peut contenir noms, trajets, dates et informations financières. Le principe de minimisation impose de demander uniquement ce qui est utile. La version académique ne comporte ni compte, ni isolation par utilisateur, ni suppression à la demande. Elle ne doit donc recevoir que des données fictives. Avant un usage réel, il faut définir finalité, base légale, durée de conservation, droits d'accès et de suppression conformément au RGPD \cite{gdpr}.
+
+\section{Qualité logicielle}
+
+Le quality gate suit quatre niveaux : lint, vérification TypeScript sur le JavaScript, tests Vitest/Supertest et build Vite. GitHub Actions exécute ce gate sur push et pull request avec Node 22. L'évaluation live reste manuelle, car elle exige un secret, coûte des appels et produit des résultats variables.
+
+Les qualités considérées reprennent les dimensions usuelles d'un produit logiciel : adéquation fonctionnelle, performance, compatibilité, utilisabilité, fiabilité, sécurité, maintenabilité et portabilité \cite{iso25010}. Le rapport ne prétend pas à une certification ISO ; le standard sert de grille de lecture.
+
+\section{Accessibilité et ergonomie}
+
+Les champs possèdent des labels, les actions principales sont des boutons natifs, le statut n'est pas transmis uniquement par la couleur et les animations peuvent être réduites. L'inspection desktop et mobile confirme l'absence de débordement majeur. Il manque toutefois un audit assistif avec lecteur d'écran, navigation clavier complète et contraste mesuré. L'exigence reste donc partielle.
+
+\section{Gouvernance du modèle}
+
+Le nom du modèle est une variable d'environnement afin de faciliter une comparaison. Toute modification du modèle, du prompt, du corpus ou du schéma doit déclencher le même protocole d'évaluation. La décision de déployer ne doit pas reposer uniquement sur un taux de réussite moyen : les échecs graves, la latence, les coûts, la dérive et la confidentialité doivent être examinés, conformément à une démarche de gestion des risques IA \cite{nistairmf}.

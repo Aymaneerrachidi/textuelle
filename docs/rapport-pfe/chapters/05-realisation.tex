@@ -1,0 +1,105 @@
+\chapter{Réalisation de la plateforme}
+\label{chap:realisation}
+
+\section{Environnement technique}
+
+La version documentée utilise Node 22, npm 11, React, Vite, Express, SQLite, Zod et le SDK OpenAI. Le dépôt comprend 1\,636 lignes dans les principaux fichiers JavaScript, JSX et CSS. Les versions exactes résolues sont verrouillées dans \code{package-lock.json}. React fournit une interface composée et réactive \cite{reactdocs}; Express centralise les routes, middlewares et erreurs \cite{expressdocs}; Vite assure le développement et le build \cite{vitedocs}.
+
+\begin{table}[H]
+\centering
+\caption{Composants logiciels}
+\label{tab:stack}
+\begin{tabularx}{\textwidth}{p{3.2cm}p{3.5cm}X}
+\toprule
+Couche & Technologie & Responsabilité \\
+\midrule
+Interface & React + CSS + Phosphor Icons & Conversation, historique, dossier, sources et erreurs \\
+Build & Vite & Serveur local et bundle de production \\
+API & Express & Routes, sécurité, orchestration et fichiers statiques \\
+Contrats & Zod & Validation des requêtes, réponses et sortie modèle \\
+IA & OpenAI Responses + modération & Extraction, réponse et rédaction structurées \\
+Connaissance & Retrieval lexical local & Sélection de passages officiels \\
+Données & better-sqlite3 + WAL & Transactions et persistance mono-instance \\
+Déploiement & Railway Railpack & Build, secrets, santé, domaine et volume \\
+Qualité & ESLint, TypeScript check, Vitest, Supertest & Vérifications automatisées \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Interface utilisateur}
+
+L'interface applique une esthétique sobre et éditoriale. La navigation latérale contient l'action principale et les dossiers récents. La zone centrale porte la conversation. Le panneau droit montre l'avancement, les faits et la génération de lettre. Cette séparation rend simultanément visibles l'échange et l'état structuré.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{naya-preview.png}
+\caption{Interface desktop de Naya, état initial d'un dossier}
+\label{fig:desktop-ui}
+\end{figure}
+
+La version mobile empile les zones, remplace la barre latérale par un accès compact et conserve la zone de saisie visible. Le CSS définit des points de rupture et respecte la réduction des animations.
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=0.72\textheight]{smartclaim-redesign-mobile-final.png}
+\caption{Adaptation mobile de l'interface conversationnelle}
+\label{fig:mobile-ui}
+\end{figure}
+
+\section{Orchestration côté serveur}
+
+La fabrique \code{createApp} reçoit un provider injectable. En production, ce provider est construit avec la clé serveur. En test, un provider déterministe remplace l'appel réseau. Ce découplage permet de tester l'API sans coût, sans variabilité et sans secret.
+
+Le middleware Express désactive l'en-tête \code{x-powered-by}, active Helmet, limite le JSON à 200 Ko, applique une allowlist CORS, limite l'API à 45 requêtes par minute et ajoute un identifiant de requête. Toute erreur publique suit le même contrat.
+
+\section{Moteur conversationnel}
+
+Le moteur construit une requête de retrieval à partir du nouveau message, du résumé, du type d'incident et de la compagnie. Il exécute ensuite :
+
+\begin{enumerate}
+  \item une garde déterministe sur un motif d'injection connu ;
+  \item la modération fournisseur ;
+  \item la préparation du dossier, de l'historique compact et des sources ;
+  \item l'appel structuré ;
+  \item la normalisation de certaines intentions explicites ;
+  \item le contrôle des citations et du langage juridique ;
+  \item la fusion des nouvelles valeurs et le recalcul du score.
+\end{enumerate}
+
+Une valeur existante est conservée si le modèle retourne \code{null}. Le moteur ne demande pas au modèle de calculer la complétude, car ce score doit rester stable et testable.
+
+\section{Persistance et idempotence}
+
+Le client crée une clé d'idempotence pour chaque envoi. Si le réseau répète la requête, l'API renvoie la première réponse au lieu de générer un second message. Une clé déjà liée à un autre dossier produit un conflit 409. Ce contrôle est effectué après vérification de l'existence du dossier, ce qui empêche l'exposition d'une réponse entre deux conversations.
+
+\section{Gestion des erreurs}
+
+\begin{table}[H]
+\centering
+\caption{Erreurs normalisées}
+\label{tab:errors}
+\footnotesize
+\begin{tabularx}{\textwidth}{p{3.2cm}p{1.1cm}p{4.3cm}X}
+\toprule
+Situation & HTTP & Code & Comportement \\
+\midrule
+Entrée invalide & 400 & \path{VALIDATION_ERROR} & Corriger le message \\
+Dossier absent & 404 & \path{NOT_FOUND} & Recharger ou créer \\
+Clé idempotente conflictuelle & 409 & \path{IDEMPOTENCY_CONFLICT} & Créer une nouvelle clé \\
+Dossier incomplet & 409 & \path{CLAIM_INCOMPLETE} & Compléter jusqu'à 80\,\% \\
+IA non configurée & 503 & \path{AI_NOT_CONFIGURED} & Configurer la clé serveur \\
+Authentification fournisseur & 502 & \path{AI_AUTH_ERROR} & Remplacer la clé \\
+Timeout, quota ou 5xx & 503 & \path{AI_PROVIDER_ERROR} & Réessayer avec le \code{requestId} \\
+Erreur imprévue & 500 & \path{INTERNAL_ERROR} & Journaliser sans exposer la stack \\
+\bottomrule
+\end{tabularx}
+\normalsize
+\end{table}
+
+\section{Génération de lettre}
+
+La route de lettre vérifie le dossier et le seuil avant tout appel au modèle. Le prompt interdit d'inventer des faits, impose des formulations conditionnelles et exige des citations. Le résultat contient un objet, un corps, une date, les sources et \code{requiresReview=true}. Le statut du dossier passe à \code{generated}, mais aucune transmission externe n'est réalisée.
+
+\section{Évolution de l'implémentation}
+
+La version 0.1 a établi le flux vertical. La version 0.2 a ajouté l'identité Naya, l'historique, la reprise, la traçabilité documentaire, la CI et le test d'isolation idempotente. Lors du premier déploiement, une commande \code{npm ci} personnalisée a doublé l'installation automatique de Railpack et provoqué un verrou sur \code{node\_modules/.vite}. Le correctif a réduit la commande à \code{npm run build}. Un second correctif a fixé Node à la série 22 et npm à la série 11. Cet incident est conservé comme preuve de boucle d'amélioration.

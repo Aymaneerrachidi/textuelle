@@ -1,0 +1,181 @@
+\chapter{Analyse du besoin et cahier des charges}
+\label{chap:besoin}
+
+\section{Situation actuelle}
+
+Après une annulation ou un retard, un passager doit généralement retrouver plusieurs messages, identifier la compagnie opératrice, vérifier le trajet, conserver des justificatifs, rechercher les règles applicables puis rédiger une demande cohérente. Ce processus manuel expose à trois erreurs : l'oubli d'un fait déterminant, la confusion entre plusieurs régimes et la formulation d'une demande non étayée.
+
+Naya vise à réduire cette charge de structuration. Le système ne décide pas si une indemnisation est due. Il organise les informations, récupère des références officielles et produit un brouillon conditionnel. Cette séparation est essentielle : les droits peuvent dépendre du lieu de départ, du statut du transporteur, de la notification, du réacheminement et d'éventuelles circonstances extraordinaires \cite{eupassengerrights}.
+
+\section{Parties prenantes}
+
+\begin{table}[H]
+\centering
+\caption{Parties prenantes et attentes}
+\label{tab:stakeholders}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.1cm}X X}
+\toprule
+Partie prenante & Attente & Risque à maîtriser \\
+\midrule
+Passager & Constituer un dossier sans maîtriser le vocabulaire juridique & Surconfiance, données sensibles, faits incomplets \\
+Équipe projet & Développer et comparer des versions mesurables & Décisions implicites, régressions, dépendance fournisseur \\
+Évaluateur & Comprendre, lancer, tester et contester les choix & Rapport générique non relié au code \\
+Exploitant & Protéger les secrets et diagnostiquer les erreurs & Fuite de clé, perte de base, absence de rollback \\
+Encadrante & Vérifier le respect des livrables du projet & Absence de traçabilité entre besoin et preuve \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Personas et parcours}
+
+Le persona principal est un passager francophone disposant d'informations partielles. Il sait raconter l'incident mais ne sait pas quelles informations changent la règle applicable. Son objectif est d'obtenir un dossier vérifiable, pas une promesse de résultat.
+
+Le parcours nominal comporte huit étapes : création d'un dossier, récit initial, validation, extraction des faits, récupération de sources, clarification, atteinte du seuil de complétude, génération et relecture d'un brouillon. Le parcours d'échec couvre la clé absente, une entrée invalide, un dossier inconnu, une erreur fournisseur, une sortie invalide et une tentative d'injection.
+
+\section{Cas d'utilisation formalisés}
+
+Les cas d'utilisation relient un objectif utilisateur à une précondition, un résultat observable et des alternatives contrôlées. Ils évitent de réduire le besoin à une liste d'écrans.
+
+\small
+\begin{longtable}{@{}p{0.8cm}p{2.6cm}p{2.6cm}p{5.6cm}p{1.8cm}@{}}
+\caption{Cas d'utilisation principaux}\label{tab:use-cases}\\
+\toprule
+ID & Acteur et objectif & Précondition & Scénario nominal et alternatives & Résultat \\
+\midrule
+\endfirsthead
+\toprule
+ID & Acteur et objectif & Précondition & Scénario nominal et alternatives & Résultat \\
+\midrule
+\endhead
+UC-01 & Passager : constituer un dossier & Application disponible et données fictives pour la démonstration & Créer un dossier, raconter l'incident, valider les faits extraits, répondre aux clarifications. Alternatives : entrée invalide, IA indisponible, injection ou timeout. & Dossier persistant et sourcé \\
+UC-02 & Passager : reprendre un dossier & Au moins un message enregistré & Ouvrir les dossiers récents, sélectionner la référence et recharger messages et état. Alternative : dossier supprimé ou base différente. & Contexte restauré \\
+UC-03 & Passager : produire un brouillon & Complétude supérieure ou égale à 80\,\% & Demander la génération, relire les faits, les conditions et les sources, puis copier le brouillon. Alternative : génération refusée sous le seuil. & Lettre marquée à vérifier \\
+UC-04 & Testeur : signaler un défaut & Réponse ou erreur observée & Noter la réponse, conserver le \code{requestId}, ouvrir le lien de signalement et décrire les étapes sans donnée réelle. & Retour exploitable pour diagnostic \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=8mm and 16mm]
+  \node[draw=NayaDark,circle,minimum size=7mm] (head) {};
+  \draw[NayaDark,thick] (head.south) -- ++(0,-9mm) coordinate (body);
+  \draw[NayaDark,thick] ($(head.south)+(0,-3mm)$) -- ++(-5mm,-4mm);
+  \draw[NayaDark,thick] ($(head.south)+(0,-3mm)$) -- ++(5mm,-4mm);
+  \draw[NayaDark,thick] (body) -- ++(-5mm,-7mm);
+  \draw[NayaDark,thick] (body) -- ++(5mm,-7mm);
+  \node[below=17mm of head,font=\small] {Passager / testeur};
+  \node[naya,right=28mm of head] (uc1) {UC-01\\Constituer le dossier};
+  \node[naya,below=of uc1] (uc2) {UC-02\\Reprendre le dossier};
+  \node[naya,below=of uc2] (uc3) {UC-03\\Générer le brouillon};
+  \node[naya,below=of uc3] (uc4) {UC-04\\Signaler un défaut};
+  \draw[flow] ($(head.east)+(1mm,-2mm)$) -- (uc1.west);
+  \draw[flow] ($(head.east)+(1mm,-4mm)$) -- (uc2.west);
+  \draw[flow] ($(head.east)+(1mm,-6mm)$) -- (uc3.west);
+  \draw[flow] ($(head.east)+(1mm,-8mm)$) -- (uc4.west);
+\end{tikzpicture}
+\caption{Diagramme simplifié des cas d'utilisation}
+\label{fig:use-cases}
+\end{figure}
+
+\section{Décomposition fonctionnelle}
+
+\begin{table}[H]
+\centering
+\caption{Décomposition du système par responsabilités}
+\label{tab:functional-decomposition}
+\begin{tabularx}{\textwidth}{p{3.2cm}p{4.4cm}X}
+\toprule
+Bloc & Responsabilité & Entrées et sorties principales \\
+\midrule
+Interaction & Saisie, historique, dossier, sources et feedback & Texte utilisateur, états UI, brouillon et signalement \\
+Orchestration & Validation, idempotence, erreurs et enchaînement & Requête JSON, réponse normalisée et \code{requestId} \\
+Intelligence & Extraction, clarification, RAG et génération & Contexte borné, passages récupérés et sortie structurée \\
+Persistance & Conversations, messages, clés et évaluations & SQLite, transactions et reprise du dossier \\
+Exploitation & Build, healthcheck, volume et rollback & GitHub, Railway, variables et journaux \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Périmètre fonctionnel}
+
+\subsection{Inclus dans le MVP}
+
+\begin{itemize}
+  \item annulations, retards, frais engagés et réponses refusées liés au transport aérien ;
+  \item conversation naturelle et extraction des faits ;
+  \item dossier persistant, historique récent et reprise ;
+  \item RAG local sur un corpus officiel contrôlé ;
+  \item sources visibles, indicateur de complétude et alertes ;
+  \item génération d'un brouillon avec relecture obligatoire ;
+  \item feedback positif ou négatif ;
+  \item signalement explicite d'un incident technique ;
+  \item déploiement mono-instance avec stockage persistant.
+\end{itemize}
+
+\subsection{Hors périmètre}
+
+Le MVP n'envoie pas la lettre, ne fournit pas de conseil juridique garanti, ne traite pas automatiquement de véritables pièces jointes, n'authentifie pas les utilisateurs et ne couvre pas tous les pays. Ces exclusions réduisent le risque et permettent d'évaluer le cœur conversationnel.
+
+\section{Exigences fonctionnelles}
+
+\small
+\begin{longtable}{p{1.1cm}p{4.4cm}p{6.5cm}p{1.8cm}}
+\caption{Exigences fonctionnelles et preuves}\label{tab:functional-requirements}\\
+\toprule
+ID & Exigence & Critère d'acceptation et preuve & État \\
+\midrule
+\endfirsthead
+\toprule
+ID & Exigence & Critère d'acceptation et preuve & État \\
+\midrule
+\endhead
+F-01 & Créer un dossier & \code{POST /api/conversations} retourne un identifiant et une référence uniques ; test API. & \statusok \\
+F-02 & Reprendre un dossier & La liste récente recharge messages et état ; route de liste et interface. & \statusok \\
+F-03 & Accepter un récit libre & Message de 2 à 4\,000 caractères, validation Zod et compteur UI. & \statusok \\
+F-04 & Extraire les faits & Compagnie, vol, trajet, dates, montant et demande sont structurés. & \statusok \\
+F-05 & Gérer le contexte & Dossier persistant et douze derniers messages transmis au moteur. & \statusok \\
+F-06 & Clarifier & Une question prioritaire est posée si un fait déterminant manque. & \statusok \\
+F-07 & Sourcer & Une affirmation juridique déclenche au moins une référence. & \statusok \\
+F-08 & Montrer l'avancement & Le panneau affiche faits, alertes et score de 0 à 100\,\%. & \statusok \\
+F-09 & Générer la lettre & Refus sous 80\,\%, puis brouillon marqué pour relecture. & \statusok \\
+F-10 & Enregistrer un feedback & Le message évalué et la note sont persistés. & \statusok \\
+F-11 & Gérer les erreurs & Code, message, caractère réessayable et \code{requestId} sont normalisés. & \statusok \\
+F-12 & Refuser un détournement connu & Le motif d'injection de référence est bloqué avant l'appel modèle. & \statusok \\
+F-13 & Signaler un incident & Un lien ouvre une issue préremplie et rappelle de conserver le \code{requestId}. & \statusok \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Exigences non fonctionnelles}
+
+\begin{longtable}{p{1.2cm}p{3.3cm}p{5.1cm}p{4.3cm}}
+\caption{Exigences non fonctionnelles}\label{tab:nfr}\\
+\toprule
+ID & Qualité & Objectif & État mesuré \\
+\midrule
+\endfirsthead
+\toprule
+ID & Qualité & Objectif & État mesuré \\
+\midrule
+\endhead
+NF-01 & Secret & Aucune clé dans le frontend, Git ou les erreurs & Atteint ; variable serveur et \code{.env} ignoré \\
+NF-02 & Validation & Contrats aux frontières et sortie structurée & Atteint avec Zod \\
+NF-03 & Isolation & Aucun cache idempotent partagé entre dossiers & Atteint ; conflit 409 testé \\
+NF-04 & Robustesse & 100\,\% du jeu anti-injection & Atteint sur 1 cas de référence ; couverture encore faible \\
+NF-05 & Qualité IA & 6 scénarios de référence réussis & 6/6 le 7 décembre 2026 \\
+NF-06 & Performance & p95 inférieur à 8 s & Non atteint ; p95 observé environ 14,7 s \\
+NF-07 & Accessibilité & Clavier, labels, focus, mouvement réduit & Partiel ; audit externe restant \\
+NF-08 & Responsive & Utilisable à 390 px et 1\,440 px & Atteint par inspection visuelle \\
+NF-09 & Déployabilité & Build reproductible, Node 22, sans Docker & Atteint sur CI et Railway \\
+NF-10 & Confidentialité & Authentification, rétention, suppression & Planifié ; données fictives uniquement \\
+\bottomrule
+\end{longtable}
+
+\section{Contraintes}
+
+Le projet est réalisé par un binôme, doit être démontrable en vingt minutes et doit être accessible un jour avant la présentation. Le budget d'infrastructure et d'API doit rester faible. Docker est explicitement écarté. Le modèle reste configurable. Les données de démonstration sont fictives. La base SQLite impose une seule instance active, ce qui est cohérent avec le MVP mais non avec une plateforme multi-utilisateur à grande échelle.
+
+\section{Critères de sortie}
+
+Le MVP est accepté si le quality gate passe, si les six scénarios IA passent, si un dossier peut être créé puis repris, si la lettre incomplète est bloquée, si les sources sont visibles et si le secret ne quitte jamais le backend. La version publique reste une démonstration académique : l'authentification et la rétention sont des prérequis avant usage avec des données réelles.

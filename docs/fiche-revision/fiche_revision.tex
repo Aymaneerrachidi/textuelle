@@ -1,0 +1,448 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{top=1.7cm,bottom=1.8cm,left=1.8cm,right=1.8cm,headheight=14pt}
+\usepackage{xcolor}
+\definecolor{NayaGreen}{HTML}{3F735F}
+\definecolor{NayaDark}{HTML}{17221D}
+\definecolor{NayaBeige}{HTML}{F2F0EA}
+\definecolor{NayaLine}{HTML}{D8D6CF}
+\definecolor{NayaWarn}{HTML}{8A5D25}
+\definecolor{NayaRed}{HTML}{8D453A}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.5em,itemsep=0.15em,topsep=0.25em}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=0.15em,topsep=0.25em}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\tikzset{
+  box/.style={draw=NayaGreen,thick,rounded corners=2pt,fill=NayaBeige,align=center,minimum height=8mm,text width=25mm,font=\small},
+  flow/.style={-{Stealth[length=2.2mm]},thick,draw=NayaDark}
+}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Naya - Fiche de révision}
+\fancyhead[R]{\small Aymane Er-rachidi et Oussama Essalhi}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=NayaGreen,urlcolor=NayaGreen,pdftitle={Naya - Fiche de révision du binôme},pdfauthor={Aymane Er-rachidi et Oussama Essalhi}}
+
+\newcommand{\good}{\textcolor{NayaGreen}{\textbf{À dire}}}
+\newcommand{\warn}{\textcolor{NayaWarn}{\textbf{À nuancer}}}
+\newcommand{\bad}{\textcolor{NayaRed}{\textbf{À ne pas dire}}}
+\newcommand{\term}[1]{\textcolor{NayaGreen}{\textbf{#1}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\revisionbox}[2]{%
+  \par\medskip
+  \noindent\fcolorbox{NayaLine}{NayaBeige}{\begin{minipage}{0.94\textwidth}\textbf{#1}\par\smallskip #2\end{minipage}}
+  \par\medskip
+}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+{\color{NayaGreen}\rule{0.82\textwidth}{1.3pt}\par}
+\vspace{1cm}
+{\Huge\bfseries Naya\par}
+\vspace{0.25cm}
+{\LARGE Fiche de révision du binôme\par}
+\vspace{0.5cm}
+{\large Soutenance du projet d'IA générative textuelle\par}
+\vspace{0.8cm}
+{\color{NayaGreen}\rule{0.82\textwidth}{1.3pt}\par}
+\vfill
+\begin{tabular}{rl}
+\textbf{Étudiants :} & Aymane Er-rachidi \\
+& Oussama Essalhi \\[0.25cm]
+\textbf{Encadrante :} & Dr. Hasnââ CHAABI \\
+\textbf{Version défendue :} & 0.2.0 \\
+\textbf{Date des mesures :} & 7 décembre 2026 \\
+\textbf{Application :} & \href{https://textuelle-production.up.railway.app/}{textuelle-production.up.railway.app} \\
+\textbf{Dépôt :} & \href{https://github.com/Aymaneerrachidi/textuelle}{github.com/Aymaneerrachidi/textuelle}
+\end{tabular}
+\vfill
+\revisionbox{Règle de la soutenance}{Ne récitez pas uniquement cette fiche. Pour chaque réponse, reliez le besoin, la décision, la preuve et la limite. Si vous ne connaissez pas une information, dites ce qui a été mesuré et ce qui reste à vérifier.}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\pagenumbering{arabic}
+
+\tableofcontents
+\clearpage
+
+\section{Pitch à maîtriser}
+
+\subsection{Version de 30 secondes}
+
+Naya est un chatbot vertical qui aide un passager à transformer le récit d'une perturbation aérienne en dossier structuré, sourcé et réutilisable. Il combine une interface React, une API Express, SQLite, un RAG lexical sur des sources officielles et le modèle \code{gpt-5-mini} avec sortie structurée. La génération est entourée de règles déterministes : validation, contexte borné, idempotence, citations, seuil de complétude, erreurs normalisées et relecture humaine. L'application est déployée sur Railway avec un volume persistant.
+
+\subsection{Version de 90 secondes}
+
+Le problème n'est pas seulement de produire une lettre élégante. Un passager possède souvent des informations dispersées : numéro de vol, notification, dépenses, justificatifs et échanges. Une réponse libre du modèle pourrait oublier un fait, inventer une règle ou promettre une indemnisation. Naya sépare donc la conversation du dossier métier. Le dossier persiste dans SQLite ; seuls les douze derniers messages forment la mémoire courte. Avant chaque réponse, le système récupère des passages d'un corpus officiel versionné. Le modèle retourne une structure validée par Zod, puis le serveur applique des contrôles déterministes. Une lettre n'est autorisée qu'à partir de 80\,\% de complétude et reste un brouillon. Les mesures actuelles sont 11/11 tests déterministes, 6/6 scénarios IA et environ 14,7 secondes de p95 observé, au-dessus de la cible de 8 secondes. Le produit est une démonstration académique, pas un service juridique autonome.
+
+\revisionbox{Problématique}{Comment concevoir, intégrer, déployer et évaluer un chatbot génératif capable de transformer un récit de perturbation aérienne en dossier de réclamation structuré et sourcé, tout en maintenant la décision finale sous contrôle humain ?}
+
+\section{Les exigences de l'encadrante}
+
+\subsection{Quatre éléments indissociables}
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{3cm}X p{2cm}@{}}
+\toprule
+Élément & Preuve Naya & État \\
+\midrule
+Chatbot intelligent & RAG, extraction structurée, mémoire hybride, contrôles de qualité & Réalisé \\
+Plateforme intégrée & React, Express, SQLite, historique, dossier, erreurs et feedback & Réalisé \\
+Déploiement accessible & Railway, domaine public, healthcheck, volume, procédure et signalement & Réalisé \\
+Rapport PFE & Exigences, ADR, architecture, tests, résultats, limites et annexes & Réalisé \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Sept étapes du guide}
+
+\begin{longtable}{@{}p{1.1cm}p{2.7cm}p{7.2cm}p{2.5cm}@{}}
+\toprule
+Étape & Question centrale & Réponse dans Naya & Preuve \\
+\midrule
+1 & Quel besoin, pour qui et comment aujourd'hui ? & Passager francophone, informations dispersées, structuration manuelle risquée & Cahier des charges \\
+2 & Quelles fonctions, données et erreurs ? & Exigences F-01 à F-13, contrats, cas d'utilisation, parcours et décomposition & Matrice de traçabilité \\
+3 & Quelle architecture et pourquoi ? & React, Express, SQLite, RAG, Zod, OpenAI, Railway et 10 ADR & Code et diagrammes \\
+4 & Que peut-on transférer ? & Retrieval configurable testé avec un mini-corpus ferroviaire ; domaine complet non validé & Test 11 \\
+5 & Un tiers peut-il reprendre ? & README, guide, variables, commandes, architecture et démonstration & Documentation \\
+6 & Quels résultats mesurables ? & 11/11 tests, 6/6 scénarios, p95 14,7 s, erreurs analysées & Chapitre évaluation \\
+7 & Quelles hypothèses ont changé ? & UI insuffisante, complétude déterministe, build local non garant du cloud & Bilan réflexif \\
+\bottomrule
+\end{longtable}
+
+\section{Architecture à expliquer au tableau}
+
+\begin{figure}[h]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=8mm and 10mm]
+  \node[box] (user) {Utilisateur\\navigateur};
+  \node[box,right=of user] (ui) {React + Vite\\interface};
+  \node[box,right=of ui] (api) {Express\\API + sécurité};
+  \node[box,right=of api] (engine) {Moteur Naya\\RAG + règles};
+  \node[box,right=of engine] (model) {OpenAI\\Responses API};
+  \node[box,below=of api] (db) {SQLite\\WAL};
+  \node[box,below=of engine] (corpus) {Corpus local\\versionné};
+  \draw[flow] (user)--(ui);
+  \draw[flow] (ui)--(api);
+  \draw[flow] (api)--(engine);
+  \draw[flow] (engine)--(model);
+  \draw[flow] (api)--(db);
+  \draw[flow] (engine)--(corpus);
+\end{tikzpicture}}
+\caption{Architecture logique à reproduire pendant l'oral}
+\end{figure}
+
+\subsection{Traitement d'un message}
+
+\begin{enumerate}
+  \item Le frontend envoie le texte et une clé d'idempotence.
+  \item Express valide le JSON avec Zod et applique la limitation de débit.
+  \item Le serveur vérifie l'idempotence et charge le dossier.
+  \item La garde locale refuse une injection connue avant l'appel modèle.
+  \item Le retrieval sélectionne les passages pertinents.
+  \item Le modèle reçoit le dossier, les douze derniers messages et les sources.
+  \item La sortie structurée est revalidée avec Zod.
+  \item Les faits sont fusionnés, la complétude est recalculée et le tout est persisté.
+  \item Le frontend affiche réponse, sources, dossier, alertes et actions.
+\end{enumerate}
+
+\revisionbox{Pourquoi un service Node unique ?}{En production, Express sert l'API et le build Vite. Cette topologie réduit les déploiements, évite les problèmes de CORS et permet de garder la clé API uniquement côté serveur.}
+
+\section{Décisions techniques et défense}
+
+\begin{longtable}{@{}p{2.8cm}p{4cm}p{4cm}p{2.6cm}@{}}
+\toprule
+Choix & Pourquoi retenu & Alternative écartée & Limite assumée \\
+\midrule
+RAG lexical local & Sources versionnées, citations, faible corpus, tests stables & Prompt seul, recherche web libre, fine-tuning & Synonymes éloignés mal classés \\
+\code{gpt-5-mini} & Sortie structurée, qualité suffisante, modèle configurable & Modèle plus lourd ou modèle local & Coût, latence et dépendance fournisseur \\
+Sortie structurée + Zod & Contrat exploitable par le code, erreurs de forme réduites & Texte libre analysé par regex & Ne prouve pas la vérité des valeurs \\
+SQLite + WAL & Transactions, simplicité et volume unique & PostgreSQL dès le MVP & Mono-instance et pas de multi-tenant \\
+Railway & Service Node, healthcheck et volume persistant & Vercel, Render, VPS & Coût du volume et dépendance plateforme \\
+React + Vite & Interface réactive, composants et build simple & HTML statique ou framework plus lourd & JavaScript client plus volumineux \\
+Express & Middlewares, routes et erreurs centralisés & Fonctions serverless séparées & Processus unique à dimensionner \\
+Mémoire hybride & Dossier stable et fenêtre récente bornée & Toute la conversation au modèle & Résumé à surveiller sur les longs dossiers \\
+Seuil 80\,\% & Décision reproductible hors modèle & Confiance inventée par le LLM & Présence d'un champ, pas véracité \\
+Pas de Docker & Conforme à la contrainte et Railpack suffit & Image Docker personnalisée & Moins de contrôle sur l'image de build \\
+\bottomrule
+\end{longtable}
+
+\subsection{Pourquoi ne pas avoir entraîné le modèle ?}
+
+Nous n'avons ni dataset annoté suffisant ni besoin de mémoriser le droit dans les poids. Le problème principal est l'actualité et la traçabilité. Le RAG permet de modifier le corpus sans réentraînement et d'afficher les sources. Un futur fine-tuning pourrait améliorer le comportement conversationnel, mais ne remplacerait ni le RAG ni les contrôles.
+
+\bad{} : « Nous avons entraîné GPT-5-mini avec nos données. »
+
+\good{} : « Nous utilisons un modèle préentraîné, spécialisé à l'exécution par le contexte métier, le RAG, le schéma de sortie et les règles déterministes. »
+
+\section{Contexte, RAG et qualité des réponses}
+
+\subsection{Gestion du contexte}
+
+\begin{itemize}
+  \item \term{Mémoire longue :} dossier structuré et messages persistés dans SQLite.
+  \item \term{Mémoire courte :} douze derniers messages envoyés au modèle.
+  \item \term{Connaissance externe :} passages officiels récupérés par le RAG.
+  \item \term{État calculé :} complétude déterministe de 0 à 100\,\%.
+\end{itemize}
+
+Le système ne renvoie pas indéfiniment toute la conversation : cela limiterait la prédictibilité, augmenterait les coûts et diluerait les faits importants.
+
+\subsection{Contrôles avant et après le modèle}
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{3cm}X X@{}}
+\toprule
+Moment & Contrôle & Risque réduit \\
+\midrule
+Avant modèle & Validation Zod, taille 2--4\,000 caractères, rate limit, modération, garde injection & Entrée invalide, abus, instruction hostile \\
+Pendant préparation & Contexte borné, dossier structuré, corpus autorisé & Perte du sujet et sources non maîtrisées \\
+Après modèle & Validation Zod, fusion contrôlée, citation obligatoire, score déterministe & Sortie inexploitable et règle inventée \\
+Avant lettre & Seuil 80\,\%, sources, \code{requiresReview=true} & Lettre prématurée ou envoyée sans contrôle \\
+Interface & Alertes, sources visibles, feedback, signalement & Surconfiance et défaut non remonté \\
+\bottomrule
+\end{tabularx}
+
+\revisionbox{Point essentiel}{Une sortie structurée garantit mieux la forme, pas la vérité. Une citation affichée peut aussi être mal interprétée. La vérification humaine reste donc obligatoire.}
+
+\section{Données, API et déploiement}
+
+\subsection{Tables SQLite}
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{2.8cm}X@{}}
+\toprule
+Table & Rôle \\
+\midrule
+\code{conversations} & Dossier, référence, titre, dates et état sérialisé \\
+\code{messages} & Tours utilisateur/assistant et sources associées \\
+\code{idempotency} & Une réponse stable par clé, sans double envoi \\
+\code{feedback} & Note positive/négative et commentaire éventuel \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Routes à connaître}
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{1.5cm}p{5.5cm}X@{}}
+\toprule
+Méthode & Route & Fonction \\
+\midrule
+GET & \path{/api/health} & État du serveur, du fournisseur et du modèle sans secret \\
+POST & \path{/api/conversations} & Créer un dossier \\
+GET & \path{/api/conversations} & Lister les dossiers non vides \\
+GET & \path{/api/conversations/:id} & Recharger dossier et messages \\
+POST & \path{/api/conversations/:id/messages} & Traiter un message \\
+POST & \path{/api/conversations/:id/generate-letter} & Générer le brouillon sous condition \\
+POST & \path{/api/feedback} & Persister une évaluation \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Pourquoi le volume Railway ?}
+
+Le système de fichiers du conteneur peut être remplacé lors d'un redéploiement. La base utilise donc \path{DATABASE_PATH=/app/data/naya.db} et un volume monté sur \code{/app/data}. Sans volume, l'historique peut disparaître.
+
+\subsection{Incident réel de build}
+
+Le premier build Railway a échoué. Deux corrections ont supprimé une installation npm redondante et fixé Node 22. La leçon est qu'un build local réussi ne garantit pas le runtime cloud ; il faut lire les logs, figer les versions et conserver un healthcheck.
+
+\section{Tests et résultats}
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{3.8cm}p{3cm}X@{}}
+\toprule
+Mesure & Résultat & Interprétation correcte \\
+\midrule
+Quality gate & Réussi & Lint, typage, tests et build passent \\
+Tests déterministes & 11/11 & Contrats et invariants actuels sans réseau \\
+Scénarios IA & 6/6 & Non-régression sur six risques choisis \\
+Extraction demandée & 100\,\% sur le jeu & Résultat limité au dataset actuel \\
+Citation obligatoire & 100\,\% sur le jeu & Présence du marqueur, pas preuve juridique automatique \\
+Injection de référence & Bloquée & Une famille connue, pas toute attaque possible \\
+Latence moyenne & Environ 13,0 s & Trop lente pour une sensation instantanée \\
+p95 observé & Environ 14,7 s & Estimation sur cinq appels seulement \\
+Cible p95 & Moins de 8 s & Non atteinte \\
+Build JS & 364,42 kB brut & 108,41 kB gzip, acceptable pour le MVP \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Que prouve le test de transférabilité ?}
+
+Le retrieval a été refactoré en \code{createRetriever(chunks)}. Un test injecte deux passages ferroviaires fictifs et vérifie qu'une requête sur un train supprimé classe le passage de remboursement en premier. Cela prouve la portabilité du composant de récupération, pas un chatbot ferroviaire complet ni la validité juridique du corpus fictif.
+
+\subsection{Test utilisateur}
+
+Le protocole est prêt pour cinq personnes et deux scénarios chacune. Aucun résultat utilisateur n'est encore revendiqué. Les mesures prévues sont la réussite sans aide, le temps jusqu'à 80\,\%, la compréhension des sources, les erreurs et la compréhension du rôle humain.
+
+\bad{} : « 6/6 signifie que Naya est fiable dans tous les cas. »
+
+\good{} : « 6/6 est un résultat de non-régression sur notre jeu actuel ; il faut élargir le benchmark et faire une revue humaine. »
+
+\section{Scénario de démonstration}
+
+\subsection{Données fictives}
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{3.8cm}X@{}}
+\toprule
+Champ & Valeur \\
+\midrule
+Compagnie et vol & Transavia France, TO3000 \\
+Trajet & Paris-Orly vers Casablanca \\
+Date & 5 décembre 2026 \\
+Incident & Annulation annoncée vers 16 h pour un départ à 18 h \\
+Solution & Aucun réacheminement immédiat dans le scénario \\
+Frais & Hôtel 145 EUR et transport 32 EUR \\
+Preuves & Réservation, e-mail, facture et reçu \\
+Demande & Remboursement des frais et examen conditionnel des droits \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Ce que la démonstration doit montrer}
+
+\begin{enumerate}
+  \item Création d'une référence de dossier.
+  \item Extraction progressive des faits.
+  \item Question de clarification ciblée.
+  \item Sources officielles visibles.
+  \item Score qui augmente sans être présenté comme une probabilité de gagner.
+  \item Lettre bloquée avant 80\,\%.
+  \item Brouillon conditionnel et \code{requiresReview=true}.
+  \item Reprise du dossier après rechargement.
+  \item Feedback et lien de signalement.
+\end{enumerate}
+
+\revisionbox{Si l'API IA échoue pendant la soutenance}{Montrer le healthcheck et le requestId, expliquer l'erreur normalisée, puis utiliser les captures et les résultats enregistrés. Ne jamais improviser une fausse sortie en la présentant comme réelle.}
+
+\section{Limites et contrôle humain}
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{3.3cm}X X@{}}
+\toprule
+Limite & Conséquence & Évolution \\
+\midrule
+Pas d'authentification & Données réelles interdites en libre-service & Authentification et isolation \\
+Pas de rétention/suppression & Non-conformité pour un service réel & Politique et suppression utilisateur \\
+Corpus réduit & Couverture réglementaire limitée & Veille et corpus versionné plus large \\
+Retrieval lexical & Synonymes éloignés mal classés & Recherche hybride \\
+Une regex d'injection & Attaques obfusquées possibles & Défense multicouche et benchmark \\
+SQLite mono-instance & Pas de montée horizontale & PostgreSQL avant multi-instance \\
+Pas d'analyse de pièces & Preuves seulement déclarées & Upload/OCR sécurisé après cadrage \\
+Évaluation petite & Généralisation non prouvée & 50 cas et revue humaine \\
+Latence élevée & Expérience moins fluide & Streaming et comparaison de modèles \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Tâches qui restent humaines}
+
+Confirmer les faits, contrôler les justificatifs, interpréter les règles applicables, vérifier les montants, choisir le destinataire, relire le brouillon et décider de l'envoi. Naya prépare ; il ne tranche pas.
+
+\section{Questions probables et réponses courtes}
+
+\begin{enumerate}[label=\textbf{Q\arabic*.}]
+  \item \textbf{Quel est le besoin réel ?} Réduire la charge de structuration d'un dossier aérien dispersé, sans promettre une décision juridique.
+  \item \textbf{Pourquoi ce domaine ?} Il offre un corpus identifiable, des champs de dossier précis et des scénarios mesurables.
+  \item \textbf{Qui est l'utilisateur principal ?} Un passager francophone possédant des faits partiels mais ne maîtrisant pas le vocabulaire juridique.
+  \item \textbf{Pourquoi un chatbot et pas un formulaire ?} La conversation accepte un récit incomplet et pose des clarifications, tandis que le dossier conserve une structure vérifiable.
+  \item \textbf{Quel modèle utilisez-vous ?} \code{gpt-5-mini}, configurable par variable d'environnement et appelé côté serveur.
+  \item \textbf{Avez-vous entraîné le modèle ?} Non. Nous utilisons RAG, prompt, schéma et règles ; aucun fine-tuning n'est revendiqué.
+  \item \textbf{Pourquoi le RAG ?} Actualiser les connaissances sans réentraînement, afficher les sources et rendre les tests reproductibles.
+  \item \textbf{Comment gérez-vous le contexte ?} Dossier persistant plus les douze derniers messages et les passages récupérés.
+  \item \textbf{Pourquoi douze messages ?} Compromis entre continuité, coût, latence et dilution du contexte ; la valeur reste configurable dans une évolution.
+  \item \textbf{Comment évitez-vous les hallucinations ?} Périmètre restreint, corpus autorisé, sorties structurées, citations, règles déterministes et revue humaine. Le risque n'est pas supprimé.
+  \item \textbf{Que signifie 80\,\% ?} Une somme pondérée de champs présents qui autorise un brouillon ; ce n'est ni une confiance ni une probabilité de succès.
+  \item \textbf{Pourquoi Zod ?} Partager des contrats exécutables et refuser les entrées ou sorties qui ne respectent pas le schéma.
+  \item \textbf{Pourquoi SQLite ?} Simple, transactionnel et adapté à une seule instance académique avec volume persistant.
+  \item \textbf{Quand PostgreSQL devient-il nécessaire ?} Pour plusieurs instances, plusieurs utilisateurs isolés, davantage de concurrence et une exploitation réelle.
+  \item \textbf{Pourquoi Railway ?} Processus Node, variables secrètes, healthcheck et volume dans un déploiement unique sans Docker.
+  \item \textbf{Pourquoi pas Vercel ?} L'architecture actuelle dépend d'un serveur Node durable et d'un SQLite persistant ; Vercel imposerait une base externe et une adaptation serverless.
+  \item \textbf{Pourquoi pas Docker ?} Ce n'était pas souhaité et Railpack couvre le build. Docker reste une option future, pas une obligation fonctionnelle.
+  \item \textbf{Qu'est-ce que l'idempotence ?} La même clé renvoie la même opération et empêche un double traitement lors d'un retry.
+  \item \textbf{Comment protégez-vous la clé ?} Variable serveur, fichier \code{.env} ignoré, aucun envoi au frontend et aucune valeur dans les erreurs publiques.
+  \item \textbf{Comment gérez-vous les erreurs ?} HTTP, code stable, message utilisateur, indicateur retryable et requestId de diagnostic.
+  \item \textbf{Comment remonter un problème ?} Pouces pour la réponse ; lien GitHub pour l'incident avec étapes et requestId, sans donnée réelle.
+  \item \textbf{Que prouvent 11/11 tests ?} Les contrats et invariants codés passent ; cela ne prouve pas toute la qualité du modèle.
+  \item \textbf{Que prouvent 6/6 scénarios ?} Une non-régression sur six risques choisis, pas une fiabilité universelle.
+  \item \textbf{Pourquoi le p95 est-il approximatif ?} Il repose sur cinq appels modèle, échantillon trop petit pour une statistique de production.
+  \item \textbf{La transférabilité est-elle validée ?} Le retrieval est techniquement transférable et testé ; un second domaine complet reste à construire et valider.
+  \item \textbf{Quelles hypothèses étaient fausses ?} Une belle UI ne suffit pas, le LLM ne doit pas calculer la complétude, et un build local ne garantit pas Railway.
+  \item \textbf{Quelle est la plus grande limite ?} L'absence d'authentification et de politique de rétention interdit les dossiers réels en libre-service.
+  \item \textbf{Quelle amélioration prioritaire ?} Identité, isolation, suppression et sauvegardes avant les nouvelles fonctionnalités ; streaming ensuite pour la latence.
+  \item \textbf{Où intervient l'humain ?} Validation des faits, sources, montants, interprétation et décision d'envoi.
+  \item \textbf{Quelle est votre contribution d'ingénierie ?} Transformer une génération probabiliste en pipeline vertical traçable, persistant, testé, déployé et limité par des règles explicites.
+\end{enumerate}
+
+\section{Répartition conseillée de la soutenance}
+
+Cette répartition concerne la parole pendant la présentation, pas une revendication rétroactive sur la propriété du code. Les deux membres doivent savoir répondre sur tout le système.
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{2.3cm}p{3cm}X@{}}
+\toprule
+Temps & Intervenant suggéré & Contenu \\
+\midrule
+0--2 min & Aymane & Problème, utilisateur, périmètre et promesse \\
+2--5 min & Oussama & Architecture, modèle, RAG et contexte \\
+5--7 min & Aymane & Qualité, sécurité et contrôle humain \\
+7--12 min & Aymane & Démonstration : collecte et sources \\
+12--16 min & Oussama & Complétude, lettre, reprise et signalement \\
+16--18 min & Oussama & 11/11, 6/6, latence et transférabilité \\
+18--20 min & Ensemble & Déploiement, limites, perspectives et conclusion \\
+\bottomrule
+\end{tabularx}
+
+\revisionbox{Règle du binôme}{Après chaque répétition, échangez les rôles sur cinq questions. L'objectif est que chacun puisse expliquer le besoin, le pipeline IA, les contrats, les tests, SQLite et Railway sans passer la parole.}
+
+\section{Checklist avant la soutenance}
+
+\subsection{La veille}
+
+\begin{itemize}
+  \item Ouvrir l'URL publique et vérifier \code{/api/health}.
+  \item Confirmer \code{status=ok}, \code{aiConfigured=true} et \code{model=gpt-5-mini}.
+  \item Exécuter \code{npm run check} et conserver la sortie 11/11.
+  \item Tester un dossier fictif et confirmer la persistance après rechargement.
+  \item Préparer les captures et le PDF hors ligne.
+  \item Fermer tout onglet, terminal ou capture pouvant montrer une clé.
+  \item Vérifier le volume Railway et le dernier déploiement actif.
+  \item Préparer le scénario TO3000 dans un fichier texte pour éviter les fautes de saisie.
+\end{itemize}
+
+\subsection{Juste avant de commencer}
+
+\begin{itemize}
+  \item Ouvrir application, dépôt, rapport, architecture et terminal de secours.
+  \item Mettre le navigateur à un zoom lisible.
+  \item Créer un dossier vierge pour la démonstration.
+  \item Couper les notifications.
+  \item Démarrer un chronomètre discret.
+  \item Rappeler que toutes les données de démonstration sont fictives.
+\end{itemize}
+
+\section{Phrases à retenir}
+
+\begin{itemize}
+  \item « Naya ne remplace pas un juriste ; il structure et source un dossier. »
+  \item « Le score de complétude mesure la présence des champs, pas la chance de succès. »
+  \item « La sortie structurée garantit la forme, pas la vérité. »
+  \item « Le RAG améliore la traçabilité ; il ne supprime pas les hallucinations. »
+  \item « 6/6 est une non-régression sur un petit jeu, pas une preuve universelle. »
+  \item « Le test ferroviaire prouve la portabilité du retrieval, pas un produit ferroviaire complet. »
+  \item « Les données réelles sont hors périmètre tant que l'identité, l'isolation et la rétention ne sont pas mises en place. »
+  \item « Les invariants importants restent hors du modèle et sont testés. »
+\end{itemize}
+
+\revisionbox{Conclusion de 20 secondes}{Naya atteint l'objectif académique : un chatbot spécialisé est intégré, déployé et évalué. Sa valeur ne vient pas d'un prompt unique, mais de l'association entre dossier persistant, contexte borné, sources, contrats, contrôles déterministes, tests et limites explicites.}
+
+\end{document}

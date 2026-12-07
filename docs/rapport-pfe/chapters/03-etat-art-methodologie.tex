@@ -1,0 +1,79 @@
+\chapter{État de l'art et méthodologie}
+\label{chap:etat-art}
+
+\section{Modèles génératifs et architecture Transformer}
+
+Les modèles de langage modernes reposent sur l'architecture Transformer, qui utilise l'attention pour modéliser les dépendances entre tokens \cite{vaswani2017attention}. Ils excellent à reformuler, extraire et générer du texte, mais leur sortie demeure probabiliste. Dans Naya, le modèle n'est donc pas une base de données ni un moteur de règles. Il intervient dans les tâches où la flexibilité linguistique est utile ; les invariants sont imposés par le code.
+
+\section{Comparaison des stratégies de connaissance}
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des stratégies de génération}
+\label{tab:generation-strategies}
+\begin{tabularx}{\textwidth}{p{2.9cm}X X X}
+\toprule
+Option & Avantages & Limites & Décision \\
+\midrule
+Prompt seul & Rapide à prototyper, aucune infrastructure de recherche & Sources non garanties, mise à jour difficile, faible traçabilité & Rejetée \\
+Recherche Web temps réel & Information potentiellement récente & Latence, variabilité, exposition à des contenus non fiables et injections indirectes & Différée \\
+Fine-tuning & Ton et comportement spécialisés & N'actualise pas les règles, données d'entraînement nécessaires, traçabilité limitée & Différé \\
+RAG local & Corpus versionné, citations, tests reproductibles, mise à jour sans entraînement & Maintenance manuelle et couverture limitée & Retenue \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le RAG associe récupération et génération afin de fournir au modèle un contexte externe pertinent \cite{lewis2020rag}. Naya utilise une variante légère : les documents sont de courts passages officiels, les mots sont normalisés, les correspondances de titres, autorités, tags et texte produisent un score, puis les cinq meilleurs passages non nuls sont transmis. Cette solution est plus simple qu'une base vectorielle et suffisante pour le petit corpus initial. Elle devra être remplacée ou complétée par une recherche hybride si le corpus grandit.
+
+\section{Sortie structurée}
+
+Une réponse libre suivie de regex serait fragile. Naya définit deux schémas Zod : un pour l'extraction et la réponse, un pour la lettre. L'API Responses est appelée avec un format structuré, puis le résultat est vérifié une nouvelle fois côté application \cite{openaistructured,openairesponses,zoddocs}. Cette double frontière réduit les erreurs de type, sans prouver la vérité des valeurs extraites.
+
+\section{Gestion du contexte}
+
+Trois options ont été comparées : renvoyer toute la conversation, maintenir un résumé libre ou séparer état structuré et fenêtre récente. La troisième est retenue. Le dossier SQLite constitue la mémoire longue ; les douze derniers messages assurent la continuité locale. Cette conception limite le coût en tokens et rend les faits directement inspectables.
+
+\section{Méthode de conduite}
+
+Le projet suit une démarche incrémentale proche d'un cycle en V court :
+
+\begin{enumerate}
+  \item caractériser le problème et le périmètre ;
+  \item définir exigences et critères d'acceptation ;
+  \item formaliser les décisions par ADR ;
+  \item développer un flux vertical complet ;
+  \item automatiser les vérifications déterministes ;
+  \item évaluer le comportement du modèle sur des scénarios ;
+  \item déployer, observer, corriger et documenter.
+\end{enumerate}
+
+La traçabilité est conservée dans les exigences, les tests, le changelog et l'historique Git. La première version complète a été publiée le 7 décembre 2026. Deux corrections de déploiement ont ensuite supprimé une installation npm redondante et fixé la version Node 22.
+
+\section{Registre des décisions}
+
+\begin{longtable}{p{1.4cm}p{4.2cm}p{4.4cm}p{3.5cm}}
+\caption{Synthèse des décisions d'architecture}\label{tab:adr}\\
+\toprule
+ADR & Décision & Justification & Conséquence \\
+\midrule
+\endfirsthead
+\toprule
+ADR & Décision & Justification & Conséquence \\
+\midrule
+\endhead
+001 & Domaine aérien vertical & Corpus et critères mesurables & Couverture réduite \\
+002 & RAG local versionné & Sources traçables et tests stables & Corpus à maintenir \\
+003 & Sortie Zod & Validation avant persistance & Schéma à faire évoluer \\
+004 & Mémoire hybride & Coût limité et faits inspectables & Nuances anciennes possibles à perdre \\
+005 & SQLite en WAL & Transactions sans service externe & Mono-instance \\
+006 & React et Express, service unique & Un domaine et peu de configuration CORS & Livraison couplée \\
+007 & Interface provider OpenAI & Secret serveur, retry et testabilité & Dépendance fournisseur \\
+008 & Relecture humaine & Droit conditionnel et faits sensibles & Étape manuelle \\
+009 & Contrôle hybride & Invariants hors du LLM & Plus de code métier \\
+010 & Absence de Docker & Chaîne Node suffisante pour le cours et Railway & Dépendance à Node 22 et au lockfile \\
+\bottomrule
+\end{longtable}
+
+\section{Répartition et responsabilité du binôme}
+
+Le dépôt ne fournit pas un journal individuel suffisamment fiable pour attribuer chaque ligne de code. Le projet est donc présenté comme une responsabilité collective d'Aymane Er-rachidi et d'Oussama Essalhi. Les deux auteurs doivent pouvoir expliquer le besoin, le pipeline IA, les contrats, les tests, la persistance et le déploiement. Cette formulation évite d'inventer une répartition non prouvée ; une grille individuelle peut être ajoutée avant remise si l'établissement l'exige.

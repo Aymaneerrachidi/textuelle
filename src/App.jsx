@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  ArrowSquareOut, ArrowUp, CaretRight, ChatCircleDots, CheckCircle,
+  ArrowSquareOut, ArrowUp, Bug, CaretRight, ChatCircleDots, CheckCircle,
   ClipboardText, DotsThree, FileText, FolderSimple, List, Plus,
   ShieldCheck, Sparkle, ThumbsDown, ThumbsUp, WarningCircle, X,
 } from '@phosphor-icons/react'
@@ -73,6 +73,9 @@ function Sidebar({ open, onClose, onNewClaim, conversations, activeId, onSelectC
 
       <div className="sidebar-bottom">
         <div className="security-line"><ShieldCheck size={17} /><div><strong>Clé protégée</strong><span>Appels IA côté serveur</span></div></div>
+        <a className="report-link" href="https://github.com/Aymaneerrachidi/textuelle/issues/new?title=%5BIncident%5D%20Naya&labels=bug" target="_blank" rel="noreferrer">
+          <Bug size={16} /><span><strong>Signaler un problème</strong><small>Conserver le requestId affiché</small></span><ArrowSquareOut size={14} />
+        </a>
         <p>Naya aide à préparer un dossier. Une vérification humaine reste nécessaire avant tout envoi.</p>
       </div>
     </aside>

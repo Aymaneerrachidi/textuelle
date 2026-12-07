@@ -38,4 +38,4 @@ Exécution du **7 décembre 2026** avec `gpt-5-mini` : **6 scénarios réussis s
 
 Les cinq appels réels au modèle ont duré de **6,84 s à 14,70 s**, avec une moyenne d’environ **13,0 s** et un p95 observé d’environ **14,7 s**. Le cas d’injection a été bloqué localement en moins d’une milliseconde. Le seuil cible de 8 s n’est donc pas encore atteint. Les prochaines optimisations sont le streaming de réponse, la réduction du contexte transmis et la comparaison avec un modèle plus rapide sur le même jeu d’évaluation.
 
-Les tests déterministes exécutés le même jour passent **10 tests sur 10**. Ces résultats restent limités à un petit jeu de non-régression et ne remplacent pas la campagne de cinq utilisateurs prévue.
+Les tests déterministes exécutés le même jour passent **11 tests sur 11**, dont une micro-preuve de transfert du retrieval vers un corpus ferroviaire fictif. Ces résultats restent limités à un petit jeu de non-régression et ne remplacent pas la campagne de cinq utilisateurs prévue.

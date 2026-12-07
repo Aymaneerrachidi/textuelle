@@ -1,0 +1,136 @@
+\chapter{Conception et architecture}
+\label{chap:architecture}
+
+\section{Vue d'ensemble}
+
+Naya est livré comme un service Node unique. En développement, Vite sert l'interface sur le port 5173 et Express expose l'API sur le port 8787. En production, Vite génère le dossier \code{dist}, puis Express sert les fichiers statiques et les routes \code{/api}. Cette topologie évite deux déploiements et réduit les problèmes de CORS.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=8mm and 10mm,scale=0.92,transform shape]
+  \node[naya] (user) {Utilisateur\\navigateur};
+  \node[naya,right=of user] (react) {Interface\\React + Vite};
+  \node[naya,right=of react] (express) {API Express\\contrats Zod};
+  \node[naya,right=of express] (engine) {Moteur Naya\\RAG + règles};
+  \node[store,below=14mm of express] (db) {SQLite\\WAL};
+  \node[naya,above=14mm of engine] (openai) {OpenAI\\Responses API};
+  \node[naya,below=14mm of engine] (corpus) {Corpus local\\sources officielles};
+  \draw[flow] (user) -- node[above,font=\small]{HTTPS} (react);
+  \draw[flow] (react) -- node[above,font=\small]{JSON} (express);
+  \draw[flow] (express) -- (engine);
+  \draw[flow] (express) -- (db);
+  \draw[flow] (engine) -- (openai);
+  \draw[flow] (engine) -- (corpus);
+  \draw[flow] (engine) -- (db);
+\end{tikzpicture}
+\caption{Architecture logique de Naya}
+\label{fig:logical-architecture}
+\end{figure}
+
+\section{Chaîne de traitement d'un message}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm,scale=0.9,transform shape]
+  \node[naya] (a) {1. Validation\\2--4\,000 caractères};
+  \node[naya,right=of a] (b) {2. Garde locale\\et modération};
+  \node[naya,right=of b] (c) {3. Retrieval\\lexical};
+  \node[naya,below=10mm of c] (d) {4. Dossier +\\12 messages};
+  \node[naya,left=of d] (e) {5. Génération\\JSON structuré};
+  \node[naya,left=of e] (f) {6. Fusion et\\contrôles};
+  \node[naya,below=10mm of f] (g) {7. Persistance\\idempotente};
+  \node[naya,right=of g] (h) {8. Réponse, sources\\et qualité};
+  \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d);
+  \draw[flow] (d)--(e); \draw[flow] (e)--(f); \draw[flow] (f)--(g); \draw[flow] (g)--(h);
+\end{tikzpicture}
+\caption{Pipeline de génération et de contrôle}
+\label{fig:generation-pipeline}
+\end{figure}
+
+\section{Modèle de données}
+
+La base comporte quatre tables. La table \code{conversations} conserve le dossier sérialisé et \code{messages} les tours avec leurs sources. La table \code{idempotency} mémorise une réponse par clé, tandis que \code{feedback} stocke une évaluation. Les clés étrangères et la suppression en cascade évitent les messages orphelins.
+
+\begin{table}[H]
+\centering
+\caption{Schéma logique SQLite}
+\label{tab:database-schema}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3cm}p{4.3cm}X}
+\toprule
+Table & Clés et champs & Rôle \\
+\midrule
+conversations & id, title, claim\_json, timestamps & Dossier, statut et métadonnées \\
+messages & id, conversation\_id, role, content, sources\_json & Historique ordonné et citations \\
+idempotency & key, response\_json, created\_at & Réponse stable en cas de double envoi \\
+feedback & id, conversation\_id, message\_id, rating, comment & Signal d'évaluation futur \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le mode WAL est activé. Il permet aux lectures et à l'écriture de mieux coexister sur un même hôte, mais ne transforme pas SQLite en base distribuée \cite{sqlitewal}. L'architecture conserve donc une seule réplique Railway.
+
+\section{Contrat du dossier}
+
+Le dossier contient une référence, un statut, la catégorie, le type d'incident, la compagnie, le numéro de vol, l'origine, la destination, les dates, le montant, la devise, la résolution demandée, un résumé, les champs manquants, les preuves, le score et les raisons de revue. Les valeurs sont nullables afin de représenter explicitement l'inconnu.
+
+Le score de complétude est une somme pondérée :
+
+\begin{equation}
+C = \min\left(100, \sum_{f \in F} w_f \cdot \mathbf{1}[f\ \text{renseigné}]\right)
+\end{equation}
+
+Les poids totalisent 100. La compagnie vaut 12 points ; le type d'incident, la date, la résolution, le résumé et les preuves valent chacun 10 points ; les autres champs valent entre 7 et 8 points. Le seuil de 80 n'est pas une probabilité de succès. Il indique uniquement que le brouillon dispose d'un minimum de matière.
+
+\section{Récupération des connaissances}
+
+Le corpus initial contient des passages relatifs au champ d'application, à l'assistance, à l'indemnisation, aux circonstances extraordinaires, aux pièces et aux recours. Chaque entrée possède un identifiant, un titre, une autorité, une date, une URL, des tags et un texte. Le moteur normalise la requête, calcule les correspondances et retourne au plus cinq passages. L'affichage associe ensuite \code{[S1]}, \code{[S2]} aux métadonnées de source.
+
+Le corpus doit être surveillé. Les règles européennes ont évolué en 2026 ; une source officielle datée ne doit pas être considérée comme éternellement valide \cite{eu2026revision}. La date de vérification fait donc partie du modèle de source.
+
+\section{Architecture de déploiement}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=9mm and 13mm]
+  \node[naya] (git) {GitHub\\branche main};
+  \node[naya,right=of git] (rail) {Railway\\Railpack};
+  \node[naya,right=of rail] (node) {Conteneur Node 22\\port injecté};
+  \node[naya,below=of node] (vol) {Volume\\/app/data};
+  \node[naya,above=of node] (health) {/api/health\\contrôle 2xx};
+  \node[naya,right=of node] (public) {Domaine public\\HTTPS};
+  \draw[flow] (git)--node[above,font=\small]{push}(rail);
+  \draw[flow] (rail)--node[above,font=\small]{build + start}(node);
+  \draw[flow] (node)--(vol);
+  \draw[flow] (node)--(health);
+  \draw[flow] (node)--(public);
+\end{tikzpicture}
+}
+\caption{Architecture de livraison sur Railway}
+\label{fig:deployment-architecture}
+\end{figure}
+
+Railway construit avec \code{npm run build}, lance \code{npm start}, injecte le port et interroge \code{/api/health}. Le nouveau déploiement devient actif après un code 2xx \cite{railwayhealth}. Le volume monté sur \code{/app/data} conserve la base entre redéploiements \cite{railwayvolumes}.
+
+\section{Interfaces API}
+
+\begin{table}[H]
+\centering
+\caption{Principales routes HTTP}
+\label{tab:api-routes}
+\small
+\begin{tabularx}{\textwidth}{p{1.5cm}p{5.6cm}X}
+\toprule
+Méthode & Route & Responsabilité \\
+\midrule
+GET & \path{/api/health} & État du serveur, fournisseur et modèle sans secret \\
+POST & \path{/api/conversations} & Créer un dossier \\
+GET & \path{/api/conversations} & Lister les dossiers non vides \\
+GET & \path{/api/conversations/:id} & Recharger un dossier et ses messages \\
+POST & \path{/api/conversations/:id/messages} & Valider, générer, persister et retourner la qualité \\
+POST & \path{/api/conversations/:id/generate-letter} & Générer un brouillon si complétude supérieure ou égale à 80 \\
+POST & \path{/api/feedback} & Persister une note et un commentaire \\
+\bottomrule
+\end{tabularx}
+\normalsize
+\end{table}

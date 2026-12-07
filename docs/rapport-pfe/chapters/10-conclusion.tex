@@ -1,0 +1,29 @@
+\chapter{Conclusion générale et bilan réflexif}
+\label{chap:conclusion}
+
+Naya atteint l'objectif académique principal : un chatbot spécialisé est intégré à une plateforme, déployé et évalué. Le produit ne repose pas sur une interface autour d'un prompt unique. Il combine un dossier persistant, une fenêtre de contexte bornée, un RAG officiel, une sortie structurée, des contrôles déterministes, un historique, une génération conditionnelle, un quality gate et une stratégie de déploiement persistante.
+
+Les résultats sont encourageants mais doivent être lus à leur juste niveau. Les onze tests passent, les six scénarios IA réussissent et la production répond avec un provider configuré. La latence reste supérieure à la cible et l'échantillon est petit. L'absence d'authentification et de politique de rétention interdit de traiter des dossiers réels en libre-service.
+
+\section{Hypothèses corrigées}
+
+La première hypothèse corrigée est qu'une interface aboutie rendrait le chatbot crédible. La crédibilité dépend surtout du périmètre, des contrats, des sources et des tests. La seconde est que le modèle pourrait calculer lui-même la complétude : un calcul déterministe est plus stable. La troisième est qu'un build local réussi garantissait le déploiement : l'incident Railpack a montré l'importance des logs et de la reproductibilité du runtime.
+
+\section{Apprentissages}
+
+\begin{itemize}
+  \item Un domaine réduit permet d'écrire de meilleurs scénarios et d'exposer les limites.
+  \item Le RAG améliore la traçabilité, mais ne remplace pas la veille ni la validation humaine.
+  \item Une sortie structurée transforme une génération en contrat exploitable, sans rendre les valeurs vraies.
+  \item L'idempotence et les erreurs normalisées sont aussi importantes que le prompt pour l'expérience.
+  \item Une métrique honnête inclut les objectifs non atteints, ici la latence.
+  \item Le déploiement fait partie du système : port, volume, secrets, santé et rollback doivent être conçus.
+\end{itemize}
+
+\section{Tâches qui doivent rester humaines}
+
+L'utilisateur confirme les faits, interprète les ambiguïtés, vérifie la date et l'autorité des sources, contrôle les montants, renseigne l'identité, sélectionne le destinataire et décide d'envoyer. L'équipe maintient le corpus, analyse les incidents et autorise les changements de modèle. Le système ne doit jamais envoyer automatiquement une réclamation dans son état actuel.
+
+\section{Réponse à la problématique}
+
+Un chatbot de réclamation fiable n'est pas obtenu par un entraînement vague ni par un prompt plus long. Il est obtenu en limitant le domaine, en séparant mémoire et conversation, en fournissant des sources, en contraignant les sorties, en plaçant les invariants hors du modèle et en mesurant le comportement. Naya démontre cette approche avec une application accessible et reproductible. Sa prochaine étape n'est pas d'ajouter davantage de texte généré, mais de renforcer l'identité, la confidentialité, l'évaluation et la vitesse.

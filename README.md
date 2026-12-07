@@ -87,12 +87,14 @@ docs/                      Architecture, évaluation, déploiement
 ## Documentation PFE
 
 - [Rapport d’ingénierie](docs/ENGINEERING_REPORT.md)
+- [Rapport PFE complet en LaTeX](docs/rapport-pfe/main.tex)
 - [Cahier des charges et traçabilité](docs/REQUIREMENTS.md)
 - [Architecture et décisions](docs/ARCHITECTURE.md)
 - [Registre des décisions](docs/DECISIONS.md)
 - [Protocole d’évaluation](docs/EVALUATION.md)
 - [Stratégie de déploiement](docs/DEPLOYMENT.md)
 - [Guide utilisateur et reproductibilité](docs/USER_GUIDE.md)
+- [Protocole de test utilisateur](docs/USER_TEST_PROTOCOL.md)
 - [Soutenance de 20 minutes](docs/PRESENTATION_20MIN.md)
 
 ## Limites avant une mise en production publique

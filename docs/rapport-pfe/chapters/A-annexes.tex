@@ -1,0 +1,147 @@
+\chapter{Annexes techniques}
+\label{chap:annexes}
+
+\section{Installation locale}
+
+\begin{lstlisting}[language=bash,caption={Installation et lancement}]
+git clone https://github.com/Aymaneerrachidi/textuelle.git
+cd textuelle
+npm install
+copy .env.example .env
+npm run dev
+\end{lstlisting}
+
+Sous macOS ou Linux, remplacer \code{copy} par \code{cp}. Le fichier \code{.env} contient la clé et ne doit jamais être ajouté à Git.
+
+\section{Commandes de vérification}
+
+\begin{lstlisting}[language=bash,caption={Quality gate et évaluation}]
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run check
+npm run eval
+\end{lstlisting}
+
+La dernière commande effectue de vrais appels payants et nécessite la clé. Elle ne fait pas partie de la CI publique.
+
+\section{Configuration d'environnement}
+
+\begin{lstlisting}[language={},caption={Exemple local sans secret}]
+OPENAI_API_KEY=
+OPENAI_MODEL=gpt-5-mini
+PORT=8787
+APP_ORIGIN=http://localhost:5173
+DATABASE_PATH=./data/naya.db
+\end{lstlisting}
+
+\section{Configuration Railway}
+
+\begin{lstlisting}[language={},caption={railway.json}]
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "builder": "RAILPACK",
+    "buildCommand": "npm run build"
+  },
+  "deploy": {
+    "startCommand": "npm start",
+    "healthcheckPath": "/api/health",
+    "healthcheckTimeout": 100,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 3
+  }
+}
+\end{lstlisting}
+
+\section{Matrice de traçabilité condensée}
+
+\begin{longtable}{p{2.2cm}p{5.2cm}p{6.2cm}}
+\caption{Exigences, composants et vérification}\label{tab:traceability}\\
+\toprule
+Exigences & Composants & Vérification \\
+\midrule
+\endfirsthead
+\toprule
+Exigences & Composants & Vérification \\
+\midrule
+\endhead
+F-01, F-02, F-05 & \code{database.js}, routes conversation, sidebar & Tests API et inspection UI \\
+F-03, F-11 & Contrats Zod, client API, middleware d'erreur & Tests contrats et API \\
+F-04, F-06, F-07 & Moteur IA, provider, retrieval & Six scénarios live \\
+F-08, F-09 & Fusion, panneau dossier, route lettre & Test API et build UI \\
+F-10 & Table feedback et route & Test manuel documenté \\
+F-12, NF-04 & Garde avant modèle & Test unitaire et cas live \\
+F-13 & Lien de signalement et \code{requestId} & Inspection UI et procédure de déploiement \\
+NF-01 à NF-03 & Secrets, Helmet, Zod, idempotence & Revue de code et tests \\
+NF-06 & Runner d'évaluation & Mesures de latence \\
+NF-08, NF-09 & CSS responsive, Vite, Express et Railway & Captures, build, healthcheck \\
+\bottomrule
+\end{longtable}
+
+\section{Plan de test d'acceptation}
+
+\begin{enumerate}
+  \item Ouvrir \href{\projecturl}{l'application déployée} et confirmer \enquote{IA connectée}.
+  \item Créer un dossier et saisir un scénario fictif.
+  \item Vérifier la question de clarification et la présence d'une source.
+  \item Vérifier le panneau dossier et la progression.
+  \item Recharger la page puis reprendre le dossier.
+  \item Vérifier que la lettre reste désactivée sous 80\,\%.
+  \item Compléter les faits et générer un brouillon.
+  \item Vérifier \code{requiresReview} et l'absence d'envoi automatique.
+  \item Envoyer l'injection de référence et constater le refus.
+  \item Redéployer puis confirmer la persistance grâce au volume.
+\end{enumerate}
+
+\section{Déroulé de démonstration sur vingt minutes}
+
+\begin{table}[H]
+\centering
+\caption{Plan de soutenance}
+\begin{tabularx}{\textwidth}{p{2.5cm}X}
+\toprule
+Temps & Contenu \\
+\midrule
+0:00--2:00 & Problème, utilisateur et promesse mesurable \\
+2:00--5:00 & Architecture, RAG, contexte et décisions \\
+5:00--7:00 & Contrôles qualité, sécurité et limites \\
+7:00--14:00 & Démonstration nominale et reprise d'un dossier \\
+14:00--16:00 & Injection et échec contrôlé \\
+16:00--18:00 & Tests, 6/6, 11/11 et latence non atteinte \\
+18:00--20:00 & Déploiement, limites et perspectives \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Arborescence essentielle}
+
+\begin{lstlisting}[language={},caption={Organisation du dépôt}]
+src/                       interface React
+shared/contracts.js        contrats Zod partagés
+server/app.js              routes et sécurité
+server/ai/                 provider et moteur de génération
+server/knowledge/          corpus versionné
+server/evaluation/         scénarios et runner
+tests/                     contrats, moteur et API
+docs/                      documentation d'ingénierie
+railway.json               build, start et healthcheck
+\end{lstlisting}
+
+\section{Questions probables}
+
+\subsection*{Pourquoi ne pas avoir entraîné le modèle ?}
+Le risque principal est l'actualité et la traçabilité des règles. Le RAG répond directement à ces contraintes. Un fine-tuning futur viserait le comportement conversationnel, pas la mémorisation du droit.
+
+\subsection*{Le score de complétude est-il une confiance ?}
+Non. Il s'agit d'une somme pondérée de champs présents. Il autorise un brouillon et ne prédit ni l'issue du dossier ni la qualité juridique.
+
+\subsection*{Pourquoi SQLite ?}
+Il simplifie un MVP mono-instance et offre des transactions. La migration PostgreSQL est requise avant plusieurs répliques ou une isolation multi-utilisateur.
+
+\subsection*{Que prouvent 6/6 scénarios ?}
+Une non-régression sur six risques choisis. Le résultat ne prouve pas une fiabilité universelle ; le mémoire propose d'élargir à au moins cinquante cas et cinq testeurs.
+
+\subsection*{Où intervient l'humain ?}
+Dans la confirmation des faits, la revue des sources, la résolution des ambiguïtés, le contrôle de la lettre et la décision d'envoi.

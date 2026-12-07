@@ -1,0 +1,85 @@
+\chapter{Déploiement et exploitation}
+\label{chap:deploiement}
+
+\section{Comparaison des plateformes}
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des options d'hébergement}
+\label{tab:hosting}
+\begin{tabularx}{\textwidth}{p{2.8cm}X X X}
+\toprule
+Option & Atouts & Contraintes & Décision \\
+\midrule
+Vercel & Excellent pour le frontend et les fonctions & SQLite local éphémère, architecture à adapter & Non retenue \\
+Render & Service Node et disque persistant & Disque payant et configuration séparée & Alternative \\
+Railway & Service Node, secrets, volume, domaine et healthcheck & Coût d'usage et légère interruption avec volume & Retenue \\
+VPS & Contrôle total & Administration, sécurité et sauvegardes à gérer & Disproportionné \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Configuration retenue}
+
+Le service est accessible à l'adresse :
+
+\begin{center}
+\href{\projecturl}{\textbf{\projecturl}}
+\end{center}
+
+Railway lit \code{railway.json}. Railpack installe les dépendances, la commande personnalisée exécute uniquement \code{npm run build}, puis \code{npm start} lance Express. Le healthcheck \code{/api/health} dispose d'un timeout de 100 secondes. La politique redémarre le service en cas d'échec, avec trois tentatives.
+
+\section{Variables et secrets}
+
+\begin{table}[H]
+\centering
+\caption{Registre des variables de production}
+\label{tab:variables}
+\begin{tabularx}{\textwidth}{p{4cm}p{4.3cm}X}
+\toprule
+Variable & Exemple non secret & Rôle \\
+\midrule
+OPENAI\_API\_KEY & Valeur masquée & Authentification fournisseur ; jamais dans Git \\
+OPENAI\_MODEL & gpt-5-mini & Modèle comparé par le runner \\
+DATABASE\_PATH & /app/data/naya.db & Fichier persistant SQLite \\
+APP\_ORIGIN & URL publique Railway & Allowlist CORS \\
+NODE\_ENV & production & Sécurité CSP et fichiers statiques \\
+PORT & Injecté par Railway & Port d'écoute et healthcheck \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le secret est configuré dans Railway et non dans \code{.env.example}. Le endpoint de santé ne retourne que la présence du provider, son nom et son modèle.
+
+\section{Stockage persistant}
+
+Le volume \code{textuelle-volume} est attaché au service et monté sur \code{/app/data}. Railway documente qu'un chemin relatif \code{./data} dans l'application correspond à un montage \code{/app/data} dans le conteneur \cite{railwayvolumes}. La variable pointe donc vers \code{/app/data/naya.db}.
+
+Un volume protège contre l'effacement lors d'un redéploiement, mais ne remplace pas une sauvegarde. La procédure d'exploitation doit activer des backups, tester une restauration et documenter la durée de rétention.
+
+\section{Incident de build et correction}
+
+Le premier build échouait avec \code{EBUSY} sur \code{/app/node\_modules/.vite}. Railpack exécutait déjà \code{npm install} ; la commande personnalisée \code{npm ci \&\& npm run build} lançait une deuxième installation qui tentait de supprimer un répertoire en cours d'utilisation. La correction a remplacé la commande par \code{npm run build}. Le commit suivant a fixé Node 22 afin d'éviter une sélection automatique de Node 26 avec un module natif SQLite.
+
+Cette séquence illustre une décision argumentée par observation : le correctif n'est pas une préférence, mais une réponse au log de build et à la compatibilité du runtime.
+
+\section{Procédure de livraison}
+
+\begin{enumerate}
+  \item exécuter \code{npm run check} localement ;
+  \item pousser la branche principale ;
+  \item vérifier le plan Railpack et la version Node ;
+  \item attendre le healthcheck réussi ;
+  \item vérifier l'interface et \code{/api/health} ;
+  \item exécuter le scénario de fumée avec données fictives ;
+  \item vérifier qu'un dossier reste présent après redéploiement ;
+  \item conserver le commit stable et un backup avant toute évolution majeure.
+\end{enumerate}
+
+\section{Rollback et observabilité}
+
+Chaque réponse inclut un \code{x-request-id}. En cas d'erreur, l'utilisateur conserve cet identifiant et l'heure. L'exploitant consulte les logs Railway sans copier les données dans une issue publique. En cas de régression, il redéploie le commit stable, restaure la base si nécessaire puis relance le gate et l'évaluation contrôlée.
+
+\section{État réellement vérifié}
+
+Le 7 décembre 2026, le lien public a chargé l'interface Naya. Le healthcheck a retourné un statut valide, le provider OpenAI et le modèle \code{gpt-5-mini}. Le volume était visible dans l'architecture Railway. Cette vérification prouve la disponibilité au moment du test, pas une garantie de disponibilité permanente.

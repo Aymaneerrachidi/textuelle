@@ -52,7 +52,7 @@ Le [disque persistant Render](https://render.com/docs/disks) nécessite un servi
 
 ## Remontée des problèmes
 
-Les pouces enregistrent le message évalué. Une erreur technique expose un `requestId` à conserver pour le diagnostic. Ne jamais copier de clé ou de dossier réel dans une issue GitHub publique.
+Les pouces enregistrent le message évalué. Le lien **Signaler un problème** dans la barre latérale ouvre une nouvelle issue dans le dépôt GitHub. Une erreur technique expose un `requestId` à conserver pour le diagnostic. Le signalement doit contenir les étapes de reproduction, le résultat attendu, le résultat observé et le `requestId`, mais jamais une clé ou les données réelles d'un passager.
 
 ## Retour arrière
 

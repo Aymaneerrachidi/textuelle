@@ -9,7 +9,7 @@
 **Version :** 0.2.0 — 7 décembre 2026
 
 **Dépôt :** https://github.com/Aymaneerrachidi/textuelle
-**URL déployée :** à compléter après le déploiement Railway ou Render
+**URL déployée :** https://textuelle-production.up.railway.app/
 
 ## Résumé exécutif
 
@@ -17,7 +17,7 @@ Naya répond à un problème précis : transformer le récit désordonné d’un
 
 L’IA n’est pas seule responsable du résultat. Des règles déterministes valident les entrées, bloquent certaines injections, limitent le contexte, contrôlent les citations, calculent la complétude et interdisent la lettre sous 80 %. La lettre est toujours un brouillon soumis à relecture humaine.
 
-Au 7 décembre 2026, les 10 tests automatisés passent et l’évaluation réelle `gpt-5-mini` réussit 6 scénarios sur 6. La latence reste le principal écart : environ 13,0 s en moyenne sur les cinq appels modèle et un p95 d’environ 14,7 s, contre une cible de 8 s.
+Au 7 décembre 2026, les 11 tests automatisés passent, dont une micro-preuve de transfert du retrieval vers un corpus ferroviaire fictif, et l’évaluation réelle `gpt-5-mini` réussit 6 scénarios sur 6. La latence reste le principal écart : environ 13,0 s en moyenne sur les cinq appels modèle et un p95 d’environ 14,7 s, contre une cible de 8 s.
 
 ## 1. Caractériser le problème
 
@@ -176,7 +176,7 @@ npm run eval
 
 | Vérification | Résultat |
 |---|---:|
-| Tests déterministes | 10/10 |
+| Tests déterministes | 11/11 |
 | Build production | Réussi |
 | Scénarios IA réels | 6/6 |
 | Extraction demandée | 100 % sur le jeu actuel |

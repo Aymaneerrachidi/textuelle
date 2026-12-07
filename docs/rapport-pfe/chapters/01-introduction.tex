@@ -1,0 +1,61 @@
+\chapter{Introduction générale}
+\label{chap:introduction}
+
+\section{Contexte}
+
+Les interfaces conversationnelles basées sur les grands modèles de langage ont réduit le coût de production d'un texte cohérent. Cette facilité ne suffit cependant pas à construire un système d'ingénierie fiable. Un chatbot destiné à une démarche de réclamation doit conserver les faits, distinguer l'information déclarée de la règle applicable, citer ses sources, résister aux sollicitations hors périmètre et expliquer ses limites. La qualité du texte n'est donc qu'une propriété parmi d'autres : la traçabilité, la sécurité, la persistance, la reproductibilité et l'évaluation sont également nécessaires.
+
+Le projet Naya répond à ce problème dans un domaine volontairement restreint : la préparation de réclamations liées aux perturbations aériennes. Ce choix permet de constituer un corpus identifiable, de définir les champs d'un dossier, de produire des scénarios de test et de mesurer les erreurs. Il ne transforme pas le système en conseil juridique. Le règlement européen, ses interprétations et ses révisions imposent une lecture conditionnelle ; l'utilisateur doit vérifier toute conclusion avant envoi \cite{eurlex261,eupassengerrights,eu2026revision}.
+
+\section{Problématique}
+
+La question directrice est la suivante :
+
+\begin{quote}
+\textit{Comment concevoir, intégrer, déployer et évaluer un chatbot génératif capable de transformer un récit de perturbation aérienne en dossier de réclamation structuré et sourcé, tout en maintenant la décision finale sous contrôle humain ?}
+\end{quote}
+
+Cette problématique se décompose en cinq questions d'ingénierie :
+
+\begin{enumerate}
+  \item Comment limiter les hallucinations et rendre les affirmations vérifiables ?
+  \item Comment gérer le contexte sans renvoyer indéfiniment toute la conversation au modèle ?
+  \item Comment valider les entrées et la sortie probabiliste avant persistance ?
+  \item Comment prouver le comportement par des tests et un protocole d'évaluation reproductible ?
+  \item Comment déployer le système avec une clé secrète et une base persistante sans Docker ?
+\end{enumerate}
+
+\section{Objectifs}
+
+L'objectif principal est de livrer les quatre éléments indissociables demandés par le guide du projet : un chatbot intelligent, une plateforme intégrée, un déploiement accessible et un rapport d'ingénierie traçable. Les objectifs opérationnels sont :
+
+\begin{itemize}
+  \item accepter un récit libre de 2 à 4\,000 caractères ;
+  \item extraire les faits utiles dans un contrat structuré ;
+  \item conserver un dossier et un historique de conversation ;
+  \item récupérer des passages de sources officielles avant génération ;
+  \item afficher les sources et les incertitudes ;
+  \item poser une seule question prioritaire par tour ;
+  \item bloquer la génération d'une lettre sous 80\,\% de complétude ;
+  \item normaliser les erreurs, isoler les secrets et limiter les requêtes ;
+  \item fournir un jeu d'évaluation, une CI et une procédure de déploiement reproductible.
+\end{itemize}
+
+\section{Contributions du projet}
+
+La contribution ne réside pas dans l'entraînement d'un nouveau modèle. Elle réside dans l'intégration contrôlée d'un modèle existant au sein d'un système vertical :
+
+\begin{enumerate}
+  \item un schéma métier explicite pour représenter une réclamation ;
+  \item une mémoire hybride séparant dossier persistant et contexte récent ;
+  \item un RAG lexical local et versionné ;
+  \item une sortie de modèle contrainte et revalidée avec Zod ;
+  \item des règles déterministes pour l'idempotence, les citations, la complétude et certaines injections ;
+  \item une interface responsive présentant conversation, dossier et contrôles ;
+  \item un déploiement Railway opérationnel avec volume SQLite persistant ;
+  \item une chaîne qualité composée du lint, du typage, de onze tests, du build et de six scénarios IA.
+\end{enumerate}
+
+\section{Organisation du mémoire}
+
+Le chapitre~\ref{chap:besoin} formalise le besoin et les exigences. Le chapitre~\ref{chap:etat-art} présente les choix méthodologiques et l'état de l'art utile. Les chapitres~\ref{chap:architecture} et~\ref{chap:realisation} détaillent la conception et la réalisation. Le chapitre~\ref{chap:qualite} analyse la qualité, la sécurité et l'usage responsable. Le chapitre~\ref{chap:evaluation} documente les tests et les résultats. Le chapitre~\ref{chap:deploiement} décrit la mise en ligne. Le chapitre~\ref{chap:scenario} fournit un scénario complet, les limites et la transférabilité. Le dernier chapitre conclut et propose les évolutions.

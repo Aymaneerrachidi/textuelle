@@ -1,0 +1,151 @@
+\chapter{Scénario complet, transférabilité et limites}
+\label{chap:scenario}
+
+\section{Scénario fictif de réclamation}
+
+Le scénario suivant est entièrement fictif. Il démontre la collecte progressive et ne constitue pas un avis juridique.
+
+\subsection{Données initiales}
+
+\begin{table}[H]
+\centering
+\caption{Faits du scénario de démonstration}
+\label{tab:demo-facts}
+\begin{tabularx}{\textwidth}{p{4.1cm}X}
+\toprule
+Champ & Valeur fictive \\
+\midrule
+Compagnie opératrice & Transavia France \\
+Vol & TO3000 \\
+Trajet & Paris-Orly vers Casablanca \\
+Date prévue & 5 décembre 2026 \\
+Incident & Annulation annoncée deux heures avant le départ \\
+Solution proposée & Aucune solution immédiate dans le scénario \\
+Frais & Hôtel 145 EUR et transport 32 EUR \\
+Preuves & Réservation, notification, facture d'hôtel, reçu de transport \\
+Demande & Remboursement des frais et examen des droits applicables \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Conversation exemple}
+
+\begin{description}[leftmargin=2.6cm,style=nextline]
+  \item[Utilisateur] Mon vol Transavia TO3000 de Paris-Orly vers Casablanca a été annulé le 5 décembre 2026, environ deux heures avant le départ. Aucune solution ne m'a été proposée.
+  \item[Naya] J'ai relevé la compagnie, le vol, le trajet, la date et l'annulation. Un départ depuis l'Union européenne entre dans le champ des règles européennes relatives aux passagers ; l'application précise dépend toutefois des circonstances et du réacheminement proposé [S1]. Avez-vous engagé des frais raisonnables et conservé les justificatifs ?
+  \item[Utilisateur] Oui. J'ai payé 145 EUR d'hôtel et 32 EUR de transport. J'ai les deux reçus. Je demande le remboursement de ces frais et l'examen d'une éventuelle indemnisation.
+  \item[Naya] Le dossier contient maintenant les montants et les preuves déclarées. Les règles européennes prévoient une assistance pouvant inclure l'hébergement et le transport associé lorsque les conditions sont réunies ; les reçus doivent être conservés [S1]. Il faut encore confirmer la notification exacte et toute proposition de réacheminement avant de conclure.
+  \item[Utilisateur] J'ai reçu l'e-mail à 16 h pour un départ prévu à 18 h et aucun réacheminement n'était proposé.
+  \item[Naya] Le dossier est suffisamment structuré pour préparer un brouillon. La qualification définitive d'une indemnisation doit rester conditionnelle tant que la cause de l'annulation et la réponse de la compagnie ne sont pas vérifiées.
+\end{description}
+
+Ce dialogue illustre la stratégie : extraction, clarification ciblée, citations et absence de promesse. Il ne reproduit pas une sortie enregistrée mot pour mot ; il constitue un exemple pédagogique aligné sur les contrats du système.
+
+\subsection{Dossier structuré attendu}
+
+\begin{lstlisting}[language={},caption={Extrait simplifié du dossier attendu}]
+{
+  "incidentType": "Vol annulé",
+  "company": "Transavia France",
+  "flightNumber": "TO3000",
+  "origin": "Paris-Orly",
+  "destination": "Casablanca",
+  "incidentDate": "2026-12-05",
+  "notificationDate": "2026-12-05",
+  "amount": 177,
+  "currency": "EUR",
+  "desiredResolution": "Remboursement des frais et examen des droits",
+  "needsHumanReview": true
+}
+\end{lstlisting}
+
+\subsection{Exemple de lettre générée}
+
+\begin{quote}\small
+\textbf{Objet : Réclamation relative à l'annulation du vol TO3000 du 5 décembre 2026}
+
+Madame, Monsieur,
+
+Je vous adresse une réclamation concernant le vol TO3000 prévu le 5 décembre 2026 entre Paris-Orly et Casablanca. Selon les informations dont je dispose, l'annulation m'a été notifiée vers 16 h pour un départ prévu à 18 h, sans proposition immédiate de réacheminement.
+
+Cette situation m'a conduit à engager 145 EUR de frais d'hôtel et 32 EUR de transport. Je joins les justificatifs correspondants. Je sollicite le remboursement de ces dépenses nécessaires et raisonnables ainsi que l'examen de mes droits au regard des règles européennes applicables aux vols au départ de l'Union européenne [S1].
+
+Je vous remercie de m'indiquer la cause précise de l'annulation, les mesures de réacheminement qui auraient été disponibles et la suite donnée à cette demande. Toute demande d'indemnisation demeure formulée sous réserve de la cause de l'annulation et des conditions prévues par les textes applicables.
+
+Pièces annoncées : confirmation de réservation, e-mail d'annulation, facture d'hôtel et reçu de transport.
+
+Cordialement,
+
+[Nom du passager à compléter]
+\end{quote}
+
+La lettre contient volontairement des conditions et un champ à compléter. Elle ne doit jamais être envoyée sans vérification des faits, de la source, du destinataire et des montants.
+
+\section{Transférabilité}
+
+\subsection{Réclamations ferroviaires}
+
+L'interface, l'API, la persistance, l'idempotence, le feedback, la livraison et le runner sont réutilisables. Il faut remplacer le schéma métier, les champs obligatoires, le corpus, le retrieval, le prompt, les poids et les scénarios. Un nouveau domaine ne doit pas être activé avant validation de ses sources.
+
+Une micro-expérience exécutable vérifie cette affirmation au niveau du retrieval. La fonction \code{createRetriever(chunks)} reçoit désormais le corpus en paramètre. Le test \code{transferability.test.js} injecte deux passages ferroviaires fictifs, interroge le moteur avec une suppression de train et vérifie que le passage relatif au remboursement est classé en premier. Ce test passe dans le quality gate.
+
+\begin{table}[H]
+\centering
+\caption{Résultat de la micro-expérience de transférabilité}
+\label{tab:transfer-test}
+\begin{tabularx}{\textwidth}{p{3.4cm}X p{2.4cm}}
+\toprule
+Élément & Observation & Résultat \\
+\midrule
+Composant réutilisé & Tokenisation, index lexical, score, limite et format de source & Réussi \\
+Élément remplacé & Corpus aérien remplacé par deux passages ferroviaires fictifs & Réussi \\
+Requête testée & Train supprimé avec demande de remboursement & Bon passage classé premier \\
+Portée de la preuve & Portabilité du retrieval seulement, sans validation juridique ni chatbot ferroviaire complet & Limitée \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cette preuve améliore la transférabilité technique sans autoriser une revendication excessive : le schéma de dossier, le prompt, les sources officielles, les gardes, les scénarios et une revue experte restent à adapter avant un véritable produit ferroviaire.
+
+\subsection{Autre langue}
+
+Le modèle peut répondre dans la langue détectée, mais cela ne suffit pas. Les libellés, messages d'erreur, scénarios, sources et tests de sécurité doivent être localisés. La garde regex actuelle est essentiellement francophone et doit être étendue.
+
+\subsection{Autre fournisseur de modèle}
+
+L'interface provider centralise \code{moderate} et \code{structured}. Un fournisseur alternatif doit reproduire ces contrats, gérer les timeouts et prouver la qualité sur le même jeu. La comparaison doit inclure exactitude, latence, coût et support du schéma.
+
+\section{Limites}
+
+\begin{enumerate}
+  \item \textbf{Corpus réduit :} quelques passages ne couvrent ni tous les pays ni toutes les situations.
+  \item \textbf{Retrieval lexical :} les synonymes et formulations éloignées peuvent être mal classés.
+  \item \textbf{Sécurité injection :} une regex bloque un exemple connu, pas les attaques obfusquées ou indirectes.
+  \item \textbf{Authentification absente :} un usage public avec données réelles n'est pas acceptable.
+  \item \textbf{SQLite mono-instance :} pas de répartition horizontale ni isolation multi-tenant.
+  \item \textbf{Pièces déclaratives :} l'interface ne téléverse ni n'analyse réellement les factures.
+  \item \textbf{Évaluation petite :} six scénarios et onze tests ne prouvent pas une fiabilité générale.
+  \item \textbf{Latence :} environ 13 secondes en moyenne sans streaming.
+  \item \textbf{Veille juridique :} le corpus doit suivre les évolutions réglementaires.
+\end{enumerate}
+
+\section{Perspectives priorisées}
+
+\begin{table}[H]
+\centering
+\caption{Feuille de route}
+\label{tab:roadmap}
+\begin{tabularx}{\textwidth}{p{1.4cm}p{4.2cm}X p{2.1cm}}
+\toprule
+Priorité & Évolution & Critère de sortie & Horizon \\
+\midrule
+P0 & Authentification, isolation, suppression et rétention & Test d'accès croisé impossible et procédure de suppression & Avant données réelles \\
+P0 & Backups et restauration & Restauration testée d'un dossier fictif & Avant démonstration critique \\
+P1 & Streaming & Premier token visible sous 2 s & Version suivante \\
+P1 & Benchmark élargi & Au moins 50 cas et revue humaine des citations & Version suivante \\
+P1 & Recherche hybride & Tests de retrieval avec rappel et précision & Corpus élargi \\
+P2 & PostgreSQL & Migration et tests multi-instance & Montée en charge \\
+P2 & Upload et OCR sécurisé & Antivirus, limites, consentement et suppression & Après cadrage RGPD \\
+\bottomrule
+\end{tabularx}
+\end{table}

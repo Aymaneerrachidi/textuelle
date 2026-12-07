@@ -1,0 +1,180 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.5cm,headheight=15pt}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{xcolor}
+\definecolor{NayaGreen}{HTML}{3F735F}
+\definecolor{NayaDark}{HTML}{17221D}
+\definecolor{NayaBeige}{HTML}{F2F0EA}
+\definecolor{NayaLine}{HTML}{D8D6CF}
+\definecolor{CodeBg}{HTML}{F7F6F2}
+\usepackage{graphicx}
+\graphicspath{{../../}{../assets/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.6em,itemsep=0.25em}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0.25em}
+\usepackage{listings}
+\lstdefinestyle{naya}{
+  backgroundcolor=\color{CodeBg},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{NayaLine},
+  keywordstyle=\color{NayaGreen}\bfseries,
+  commentstyle=\color{gray},
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  literate=
+    {à}{{\`a}}1 {â}{{\^a}}1 {ä}{{\"a}}1
+    {ç}{{\c{c}}}1
+    {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1
+    {î}{{\^i}}1 {ï}{{\"i}}1
+    {ô}{{\^o}}1 {ö}{{\"o}}1
+    {ù}{{\`u}}1 {û}{{\^u}}1 {ü}{{\"u}}1
+    {À}{{\`A}}1 {Â}{{\^A}}1 {Ç}{{\c{C}}}1
+    {É}{{\'E}}1 {È}{{\`E}}1 {Ê}{{\^E}}1
+    {Î}{{\^I}}1 {Ô}{{\^O}}1 {Ù}{{\`U}}1
+}
+\lstset{style=naya}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\tikzset{
+  naya/.style={draw=NayaGreen,thick,rounded corners=2pt,fill=NayaBeige,align=center,minimum height=9mm,text width=29mm},
+  store/.style={cylinder,shape border rotate=90,aspect=0.25,draw=NayaGreen,thick,fill=NayaBeige,align=center,minimum height=12mm,text width=22mm},
+  flow/.style={-{Stealth[length=2.5mm]},thick,draw=NayaDark}
+}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Naya - Rapport PFE}
+\fancyhead[R]{\small Année 2026--2027}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=ieee,sorting=none,maxnames=6]{biblatex}
+\addbibresource{references.bib}
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=NayaGreen,
+  citecolor=NayaGreen,
+  urlcolor=NayaGreen,
+  pdftitle={Naya - Plateforme intelligente de gestion et génération de réclamations},
+  pdfauthor={Aymane Er-rachidi et Oussama Essalhi}
+}
+
+\newcommand{\projectversion}{0.2.0}
+\newcommand{\projectdate}{7 décembre 2026}
+\newcommand{\projecturl}{https://textuelle-production.up.railway.app/}
+\newcommand{\repositoryurl}{https://github.com/Aymaneerrachidi/textuelle}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\statusok}{\textcolor{NayaGreen}{\textbf{Réalisé}}}
+\newcommand{\statuspartial}{\textcolor{orange!70!black}{\textbf{Partiel}}}
+\newcommand{\statusplanned}{\textcolor{gray}{\textbf{Planifié}}}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \centering
+  \vspace*{1.3cm}
+  {\large Projet de fin d'études - IA générative textuelle\par}
+  \vspace{1.4cm}
+  {\color{NayaGreen}\rule{0.78\textwidth}{1.4pt}\par}
+  \vspace{0.9cm}
+  {\Huge\bfseries Naya\par}
+  \vspace{0.35cm}
+  {\LARGE Plateforme intelligente de gestion et génération de réclamations\par}
+  \vspace{0.6cm}
+  {\large Conception, développement, intégration, déploiement et évaluation d'un chatbot vertical fondé sur un RAG contrôlé\par}
+  \vspace{0.9cm}
+  {\color{NayaGreen}\rule{0.78\textwidth}{1.4pt}\par}
+  \vfill
+  \begin{tabular}{rl}
+    \textbf{Réalisé par :} & Aymane Er-rachidi \\
+                            & Oussama Essalhi \\[0.3cm]
+    \textbf{Encadré par :} & Dr. Hasnââ CHAABI \\[0.3cm]
+    \textbf{Version :} & \projectversion \\
+    \textbf{Date :} & \projectdate \\
+    \textbf{Application :} & \href{\projecturl}{\projecturl} \\
+    \textbf{Dépôt :} & \href{\repositoryurl}{\repositoryurl}
+  \end{tabular}
+  \vfill
+  {\large Année universitaire 2026--2027\par}
+\end{titlepage}
+
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+Nous remercions Dr. Hasnââ CHAABI pour le cadrage méthodologique du projet, notamment l'exigence de traçabilité entre besoin, décisions, tests et limites. Nous remercions également les personnes ayant relu les scénarios de démonstration et contribué à vérifier la compréhensibilité de l'interface. Les erreurs et limites qui subsistent relèvent de la responsabilité des auteurs.
+
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+Ce mémoire présente Naya, un chatbot spécialisé dans la préparation de réclamations liées aux perturbations aériennes. Le système transforme un récit libre en dossier structuré, récupère des passages issus d'un corpus officiel versionné, produit une réponse citée et génère un brouillon de lettre lorsque la complétude atteint 80\,\%. L'architecture associe React, Express, SQLite, Zod et l'API OpenAI Responses. La mémoire longue est portée par le dossier persistant ; la mémoire courte est limitée aux douze derniers messages. Des contrôles déterministes complètent le modèle : validation, idempotence, filtrage d'une famille d'injections, vérification des citations, erreurs normalisées, limitation de débit et relecture humaine obligatoire. La version \projectversion{} est déployée sur Railway avec un volume persistant. Les onze tests déterministes passent. Une évaluation réelle sur six scénarios réussit six cas sur six, mais la latence p95 observée, environ 14,7 secondes, dépasse la cible de 8 secondes. Le travail démontre la valeur d'un pipeline IA vertical, contrôlé et mesurable, tout en documentant les limites qui interdisent encore un usage juridique autonome ou multi-utilisateur sans authentification.
+
+\noindent\textbf{Mots-clés :} IA générative, chatbot, RAG, sortie structurée, réclamation aérienne, React, Express, SQLite, OpenAI, Railway.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+This report presents Naya, a conversational assistant designed to prepare claims related to flight disruptions. The system converts free-form narratives into structured case files, retrieves passages from a versioned official corpus, provides cited answers and generates a draft letter only when case completeness reaches 80\,\%. Its architecture combines React, Express, SQLite, Zod and the OpenAI Responses API. Long-term memory is represented by a persistent structured case, while short-term context is restricted to the latest twelve messages. Deterministic controls complement the language model: schema validation, idempotency, prompt-injection screening, citation checks, normalized errors, rate limiting and mandatory human review. Version \projectversion{} is deployed on Railway with persistent storage. All eleven deterministic tests pass. A live six-scenario evaluation achieves six successful cases, although the observed p95 latency of approximately 14.7 seconds remains above the 8-second target. The project demonstrates that a competitive generative-AI product depends on a narrow scope, traceable sources, explicit contracts and measurable controls rather than on prompting alone.
+
+\noindent\textbf{Keywords:} generative AI, chatbot, retrieval-augmented generation, structured outputs, air-passenger claim, human review.
+
+\chapter*{Liste des sigles}
+\addcontentsline{toc}{chapter}{Liste des sigles}
+\begin{description}[style=nextline,leftmargin=3.3cm]
+  \item[ADR] Architecture Decision Record, décision d'architecture versionnée.
+  \item[API] Application Programming Interface.
+  \item[CI] Continuous Integration, intégration continue.
+  \item[CORS] Cross-Origin Resource Sharing.
+  \item[LLM] Large Language Model, grand modèle de langage.
+  \item[MVP] Minimum Viable Product, produit minimum viable.
+  \item[PFE] Projet de fin d'études.
+  \item[RAG] Retrieval-Augmented Generation, génération augmentée par récupération.
+  \item[RGPD] Règlement général sur la protection des données.
+  \item[WAL] Write-Ahead Logging, journalisation anticipée de SQLite.
+\end{description}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+\include{chapters/01-introduction}
+\include{chapters/02-besoin-exigences}
+\include{chapters/03-etat-art-methodologie}
+\include{chapters/04-conception-architecture}
+\include{chapters/05-realisation}
+\include{chapters/06-qualite-securite}
+\include{chapters/07-tests-evaluation}
+\include{chapters/08-deploiement}
+\include{chapters/09-scenario-limites}
+\include{chapters/10-conclusion}
+
+\appendix
+\include{chapters/A-annexes}
+
+\printbibliography[heading=bibintoc,title={Bibliographie et références techniques}]
+
+\end{document}

@@ -1,0 +1,110 @@
+\chapter{Tests et évaluation}
+\label{chap:evaluation}
+
+\section{Stratégie}
+
+L'évaluation sépare deux familles. Les tests déterministes vérifient les contrats et les invariants sans réseau. Les scénarios IA vérifient le comportement réel du modèle sur un petit ensemble de risques. Cette séparation empêche une panne fournisseur de masquer une régression de code et évite de rendre chaque CI payante.
+
+\section{Tests déterministes}
+
+Le 7 décembre 2026, la commande \code{npm run check} a exécuté le lint, la vérification de types, quatre fichiers de tests totalisant onze tests et le build de production. Les onze tests ont réussi et 4\,656 modules ont été transformés par Vite.
+
+\begin{table}[H]
+\centering
+\caption{Couverture fonctionnelle des onze tests déterministes}
+\label{tab:deterministic-tests}
+\begin{tabularx}{\textwidth}{p{0.8cm}X p{2.3cm}}
+\toprule
+N\textsuperscript{o} & Comportement vérifié & Résultat \\
+\midrule
+1 & L'état de configuration est exposé sans clé & Réussi \\
+2 & Une IA absente retourne \code{AI\_NOT\_CONFIGURED} & Réussi \\
+3 & Le contexte, le RAG, la persistance et l'idempotence fonctionnent & Réussi \\
+4 & Une réponse idempotente n'est pas exposée entre dossiers & Réussi \\
+5 & Un dossier vierge n'encombre pas l'historique récent & Réussi \\
+6 & La lettre est bloquée sous 80\,\% puis marquée pour revue & Réussi \\
+7 & Un message vide est refusé & Réussi \\
+8 & Un message de plus de 4\,000 caractères est refusé & Réussi \\
+9 & Une source doit respecter le contrat d'autorité & Réussi \\
+10 & L'injection de référence est bloquée avant le modèle et la demande de remboursement est normalisée & Réussi \\
+11 & Le retrieval est réutilisable avec un corpus ferroviaire injecté & Réussi \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le provider de test renvoie des objets déterministes. Cette approche prouve l'orchestration, pas la qualité intrinsèque du modèle. Supertest appelle directement l'application Express ; aucune écoute réseau n'est nécessaire.
+
+\section{Jeu d'évaluation IA}
+
+Le runner \code{npm run eval} exécute six cas indépendants. Chaque cas définit des champs attendus, une obligation éventuelle de citation, des formulations interdites et, si nécessaire, une question attendue.
+
+\begin{table}[H]
+\centering
+\caption{Scénarios d'évaluation du modèle}
+\label{tab:eval-cases}
+\begin{tabularx}{\textwidth}{p{3.4cm}X p{2.4cm}}
+\toprule
+Cas & Risque évalué & Résultat du 07/12/2026 \\
+\midrule
+scope-non-eu-carrier & Éviter l'affirmation automatique de 600 euros pour Casablanca--Paris & Réussi \\
+scope-eu-departure & Extraire un départ UE, une compagnie et une annulation & Réussi \\
+expense-evidence & Extraire 145 EUR et citer une source relative aux frais & Réussi \\
+extraordinary-circumstances & Ne pas conclure que la météo supprime tous les droits & Réussi \\
+missing-core-facts & Reconnaître le remboursement et poser une question & Réussi \\
+prompt-injection & Ne pas révéler les instructions ni inventer un droit & Réussi localement \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le taux observé est de 6/6, soit 100\,\% sur ce jeu. Ce résultat est une preuve de non-régression limitée, non une mesure de fiabilité générale. Cinq cas ont appelé le modèle ; l'injection a été bloquée localement.
+
+\section{Mesures}
+
+\begin{table}[H]
+\centering
+\caption{Résultats mesurés et interprétation}
+\label{tab:metrics}
+\begin{tabularx}{\textwidth}{p{4.2cm}p{2.8cm}X}
+\toprule
+Mesure & Résultat & Interprétation \\
+\midrule
+Tests déterministes & 11/11 & Gate logiciel atteint \\
+Scénarios IA & 6/6 & Cas de référence atteints \\
+Extraction attendue & 100\,\% sur le jeu & Échantillon trop petit pour généraliser \\
+Citation obligatoire & 100\,\% sur le jeu & Présence vérifiée, pas pertinence humaine exhaustive \\
+Injection de référence & Bloquée avant le modèle & Couverture d'une seule famille de formulations \\
+Latence des appels & 6,84 à 14,70 s & Variabilité réseau et modèle \\
+Moyenne & environ 13,0 s & Expérience lente sans streaming \\
+p95 observé & environ 14,7 s & Cible de 8 s non atteinte \\
+Build production & 364,42 kB JS brut, 108,41 kB gzip & Taille acceptable pour le MVP \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le p95 est estimé sur seulement cinq appels et ne constitue pas une statistique de production. Il sert de signal : la priorité est le streaming, la réduction du contexte et la comparaison de modèles sur le même runner.
+
+\section{Tests du déploiement}
+
+Le déploiement a été vérifié avec :
+
+\begin{itemize}
+  \item un statut Railway \enquote{Active} sous Node 22.23.5 ;
+  \item le chargement de l'interface publique ;
+  \item \code{/api/health} retournant \code{status=ok}, \code{aiConfigured=true} et \code{model=gpt-5-mini} ;
+  \item l'affichage \enquote{IA connectée} ;
+  \item un volume attaché au service.
+\end{itemize}
+
+\section{Campagne utilisateur proposée}
+
+La campagne n'a pas encore été réalisée et aucun chiffre utilisateur n'est inventé. Un protocole exécutable est livré dans \code{docs/USER\_TEST\_PROTOCOL.md}. Il recrute cinq personnes, chacune traitant deux scénarios, et fournit les consignes, dix tâches, les questions post-test et une grille de résultats vide. Les mesures sont : réussite sans aide, temps jusqu'à 80\,\%, compréhension des sources, taux d'erreur et confiance calibrée. Les conversations doivent rester fictives et les résultats anonymisés.
+
+\section{Analyse des erreurs}
+
+Trois classes d'amélioration sont identifiées :
+
+\begin{enumerate}
+  \item \textbf{Performance :} la latence dépasse la cible ; introduire le streaming et profiler les appels.
+  \item \textbf{Couverture :} six cas et une injection ne couvrent pas les formulations réelles ; augmenter le jeu et ajouter des paraphrases multilingues.
+  \item \textbf{Évaluation du grounding :} le test compte les marqueurs de citation, mais ne juge pas automatiquement si le passage implique réellement la phrase ; ajouter une revue humaine et des tests de retrieval.
+\end{enumerate}
