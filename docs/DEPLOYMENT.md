@@ -32,7 +32,7 @@ Le volume est indispensable. Sans lui, la base est perdue lors d’un redéploie
 
 [Render](https://render.com/docs/web-services) déploie nativement un service Node/Express depuis GitHub :
 
-- build : `npm ci && npm run build` ;
+- build : `npm run build` après l’installation automatique des dépendances ;
 - start : `npm start` ;
 - health check : `/api/health` ;
 - variables identiques ;
